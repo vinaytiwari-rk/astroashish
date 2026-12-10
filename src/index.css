@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-devanagari: 'Noto Sans Devanagari', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #090605;
+    color: #F4EFEA;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display, .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .font-hindi {
+    font-family: var(--font-devanagari);
+  }
+}
+
+/* Cosmic Dark Brown-Obsidian Backgrounds (Inspired by localhost:3000) */
+.bg-cosmic-hero {
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 40%, rgba(212, 162, 76, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 85% 25%, rgba(255, 153, 51, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 70% 85%, rgba(46, 213, 115, 0.08) 0%, transparent 70%),
+    linear-gradient(135deg, #090605 0%, #1A0F0A 48%, #0E0806 100%);
+}
+
+.bg-cosmic-deep {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(212, 162, 76, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 88% 80%, rgba(255, 153, 51, 0.10) 0%, transparent 45%),
+    linear-gradient(180deg, #0B0705 0%, #150D09 50%, #0B0705 100%);
+}
+
+.bg-cosmic-indigo {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(46, 213, 115, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 15% 82%, rgba(255, 153, 51, 0.11) 0%, transparent 45%),
+    linear-gradient(160deg, #100907 0%, #1C100B 52%, #0D0705 100%);
+}
+
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(212, 162, 76, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 162, 76, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.saffron-bar {
+  background: linear-gradient(90deg, #FF9933 0%, #FDE68A 50%, #2ED573 100%);
+}
+
+@keyframes chakraSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes chakraCounterSpin {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes kenBurnsDrift {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.06) translate3d(-1%, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes marqueeLeft {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marqueeRight {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
+}
+
+@keyframes moteRise {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.75; }
+  80% { opacity: 0.45; }
+  100% { transform: translateY(-120px) scale(1.15); opacity: 0; }
+}
+
+.animate-spin-slow { animation: chakraSpin 58s linear infinite; }
+.animate-spin-reverse-slow { animation: chakraCounterSpin 36s linear infinite; }
+.animate-ken-burns { animation: kenBurnsDrift 18s ease-in-out infinite; }
+.animate-marquee { animation: marqueeLeft 32s linear infinite; }
+.animate-marquee-reverse { animation: marqueeRight 36s linear infinite; }
+.animate-marquee:hover, .animate-marquee-reverse:hover { animation-play-state: paused; }
+.animate-ember { animation: moteRise var(--dur, 9s) ease-in-out var(--delay, 0s) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-spin-reverse-slow,
+  .animate-ken-burns,
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-ember {
+    animation: none !important;
+  }
+}
