@@ -4,19 +4,18 @@ import { InstagramIcon, YoutubeIcon } from './SocialIcons';
 import { CONTACT, POLICY_DOCS, buildWhatsAppUrl } from '../data/astroData';
 
 const TOPICS = [
-  'LIVE Kundali Reading',
-  'Prashna Kundali (Horary)',
+  'Live Kundali Reading',
+  'Prashna Kundali',
   'Tarot Card Reading',
   'Reiki Energy Healing',
   'Energy Crystal Healing',
-  'Kodi Reading & Remedies',
-  'Marriage & Kundli Milan',
-  'Career & Finance Guidance',
-  'Love & Relationship',
-  'Numerology / Name Correction',
-  'Dowsing & Energy Check',
+  'Marriage and Kundali Milan',
+  'Career Finance Guidance',
+  'Love and Compatibility',
+  'Vedic and Lo Shu Compatibility',
+  'Aura Assessment and Dousing',
+  'Tantra, Mantra and Ratna',
   'Vastu Paintings / Remedies',
-  'Lal Kitab, Muhurat & Gemstones',
 ];
 
 export default function BookingAndFooter() {

@@ -66,7 +66,7 @@ export interface ServiceItem {
 export const SERVICES: ServiceItem[] = [
   {
     id: 'live-kundali',
-    title: 'LIVE Kundali Reading',
+    title: 'Live Kundali Reading',
     hindiTag: 'लाइव कुंडली विश्लेषण',
     badge: 'Most Popular',
     categoryGroup: 'Vedic & Prashna',
@@ -76,11 +76,11 @@ export const SERVICES: ServiceItem[] = [
     highlights: ['Live Video / Call Session', 'Dasha & Transit Timing', 'Practical Vedic Upay'],
     bookingNeeds: 'Date, exact time & place of birth',
     whatsappText:
-      'Namaste Pt. Ashish Bhardwaj! I would like to book a LIVE Kundali Reading session with Astro AV Service.',
+      'Namaste Pt. Ashish Bhardwaj! I would like to book a Live Kundali Reading session with Astro AV Service.',
   },
   {
     id: 'prashna-kundali',
-    title: 'Prashna Kundali (Horary)',
+    title: 'Prashna Kundali',
     hindiTag: 'प्रश्न कुंडली मार्गदर्शन',
     badge: 'Instant Answer',
     categoryGroup: 'Vedic & Prashna',
@@ -135,23 +135,9 @@ export const SERVICES: ServiceItem[] = [
       'Namaste! I want to enquire about Energy Crystal Healing & energized crystals from Astro AV Service.',
   },
   {
-    id: 'kodi-vidya',
-    title: 'Kodi Reading & Remedies',
-    hindiTag: 'कौड़ी ज्योतिष एवं उपाय',
-    badge: 'Traditional',
-    categoryGroup: 'Tarot & Kodi',
-    image: '/images/kodi-prashna.jpg',
-    description:
-      'Ancient Kodi (Cowrie) divination for quick spiritual clarity paired with traditional Lakshmi-energized Kodi remedies.',
-    highlights: ['Ancient Kodi Divination', 'Traditional Upay', 'Abhimantrit Kodi Kits'],
-    bookingNeeds: 'Your focused question',
-    whatsappText:
-      'Namaste! I would like to enquire about Kodi Reading & Remedies from Pt. Ashish Bhardwaj.',
-  },
-  {
     id: 'marriage-milan',
-    title: 'Marriage & Kundli Milan',
-    hindiTag: 'विवाह एवं गुण मिलान',
+    title: 'Marriage and Kundali Milan',
+    hindiTag: 'विवाह एवं कुंडली मिलान',
     badge: 'Relationship',
     categoryGroup: 'Vedic & Prashna',
     image: '/images/vastu-waterfall-wealth.jpg',
@@ -160,12 +146,12 @@ export const SERVICES: ServiceItem[] = [
     highlights: ['36-Guna Ashtakoot Milan', 'Manglik & Nadi Review', 'Harmony Guidance'],
     bookingNeeds: 'Both partners birth details',
     whatsappText:
-      'Namaste! I want to enquire about Marriage Guidance / Kundli Milan from Astro AV Service.',
+      'Namaste! I want to enquire about Marriage and Kundali Milan from Astro AV Service.',
   },
   {
     id: 'career-finance',
-    title: 'Career & Finance Guidance',
-    hindiTag: 'करियर एवं धन योग',
+    title: 'Career Finance Guidance',
+    hindiTag: 'करियर एवं धन मार्गदर्शन',
     badge: 'Growth',
     categoryGroup: 'Vedic & Prashna',
     image: '/images/vastu-seven-horses.jpg',
@@ -174,11 +160,11 @@ export const SERVICES: ServiceItem[] = [
     highlights: ['Job vs Business Clarity', 'Transition Timing', 'Practical Upay'],
     bookingNeeds: 'Date, time, place of birth',
     whatsappText:
-      'Namaste! I would like Career & Finance Guidance from Pt. Ashish Bhardwaj (Astro AV Service).',
+      'Namaste! I would like Career Finance Guidance from Pt. Ashish Bhardwaj (Astro AV Service).',
   },
   {
     id: 'love-guidance',
-    title: 'Love & Compatibility',
+    title: 'Love and Compatibility',
     hindiTag: 'प्रेम एवं संबंध मार्गदर्शन',
     badge: 'Heart',
     categoryGroup: 'Tarot & Kodi',
@@ -188,25 +174,25 @@ export const SERVICES: ServiceItem[] = [
     highlights: ['Synastry & Venus Strength', 'Emotional Clarity', 'Simple Daily Remedies'],
     bookingNeeds: 'Birth details or question',
     whatsappText:
-      'Namaste! I want to book a Love & Compatibility consultation with Astro AV Service.',
+      'Namaste! I want to book a Love and Compatibility consultation with Astro AV Service.',
   },
   {
     id: 'numerology',
-    title: 'Vedic & Lo Shu Numerology',
-    hindiTag: 'अंक ज्योतिष एवं नाम सुधार',
+    title: 'Vedic and Lo Shu Compatibility',
+    hindiTag: 'वैदिक एवं लो शू अंक संगति',
     badge: 'Precision',
     categoryGroup: 'Vedic & Prashna',
     image: '/images/cosmic-temple-bg.jpg',
     description:
-      'Complete Mulank, Bhagyank, and Lo Shu Grid decoding, mobile number vibration check, and name/business spelling alignment.',
-    highlights: ['Name & Spelling Tuning', 'Mobile Number Audit', 'Missing Number Remedies'],
+      'Complete Mulank, Bhagyank, and Lo Shu Grid compatibility decoding, mobile number vibration check, and name/business spelling alignment.',
+    highlights: ['Lo Shu Compatibility', 'Name & Mobile Tuning', 'Missing Number Remedies'],
     bookingNeeds: 'Date of birth & full name',
     whatsappText:
-      'Namaste! I want to consult Pt. Ashish Bhardwaj for Numerology & Name Correction.',
+      'Namaste! I want to consult Pt. Ashish Bhardwaj for Vedic and Lo Shu Compatibility.',
   },
   {
     id: 'dowsing',
-    title: 'Aura Assessment & Dowsing',
+    title: 'Aura Assessment and Dowsing',
     hindiTag: 'आभा परीक्षण एवं डाउजिंग',
     badge: 'Specialist',
     categoryGroup: 'Reiki & Crystal Healing',
@@ -216,21 +202,21 @@ export const SERVICES: ServiceItem[] = [
     highlights: ['Home & Office Energy Scan', 'Non-Destructive Review', 'Informed Practice'],
     bookingNeeds: 'Appointment slot & floor plan',
     whatsappText:
-      'Namaste! I would like to enquire about Aura Assessment & Dowsing with Pt. Ashish Bhardwaj.',
+      'Namaste! I would like to enquire about Aura Assessment and Dowsing with Pt. Ashish Bhardwaj.',
   },
   {
     id: 'other-astrology',
-    title: 'Tantra, Mantra, Muhurat & Ratna',
-    hindiTag: 'तंत्र, मंत्र, मुहूर्त एवं रत्न',
+    title: 'Tantra, Mantra and Ratna',
+    hindiTag: 'तंत्र, मंत्र एवं रत्न मार्गदर्शन',
     badge: 'Complete Shastra',
     categoryGroup: 'Vedic & Prashna',
     image: '/images/kodi-prashna.jpg',
     description:
-      'Tradition-based Mantra & Shastra guidance, Shubh Muhurat selection, Lal Kitab remedies, and Rudraksha / Gemstone education.',
-    highlights: ['Shubh Muhurat Selection', 'Source-Based Mantras', 'Gemstone & Rudraksha'],
+      'Tradition-based Tantra, Mantra & Shastra guidance, Lal Kitab remedies, and certified Rudraksha & Ratna (gemstone) education.',
+    highlights: ['Source-Based Mantras', 'Tantra & Shastra Discipline', 'Gemstone & Ratna'],
     bookingNeeds: 'Enquiry & purpose',
     whatsappText:
-      'Namaste! I want to enquire about Tantra, Mantra, Muhurat or Gemstone guidance from Astro AV Service.',
+      'Namaste! I want to enquire about Tantra, Mantra and Ratna guidance from Astro AV Service.',
   },
 ];
 
