@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { Menu, X, ChevronDown, ShoppingBag } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import { CONTACT, buildWhatsAppUrl } from '../data/astroData';
 
 interface NavSubItem {
@@ -93,13 +94,7 @@ export default function Navbar({
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Animated Chakra/Om Brand Mark */}
         <a href="#" className="flex items-center gap-3 group">
-          <div className="relative w-9 h-9 flex items-center justify-center">
-            <svg viewBox="0 0 40 40" className="w-9 h-9 animate-spin-slow" fill="none">
-              <circle cx="20" cy="20" r="18" stroke="#FF9933" strokeWidth="1.2" strokeDasharray="3 3" />
-              <circle cx="20" cy="20" r="13" stroke="#FDE68A" strokeWidth="1" strokeOpacity="0.6" />
-            </svg>
-            <span className="absolute font-hindi text-base font-bold text-[#FF9933]">ॐ</span>
-          </div>
+          <BrandLogo size="md" />
           <div>
             <div className="font-serif font-bold text-xl tracking-wide text-white leading-none">
               {CONTACT.brand}

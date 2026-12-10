@@ -121,7 +121,7 @@ export default function VastuRemediesSection() {
                   <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#090605]/90 backdrop-blur-sm text-[#FFF3C4] text-[11px] font-bold border border-[#FF9933]/40">
                     {item.category}
                   </div>
-                  <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/95 text-white text-xs font-bold shadow flex items-center gap-1 opacity-95 group-hover:bg-[#FFB35C] group-hover:text-[#1A050A] transition-colors">
+                  <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-[#090605]/90 text-[#FDE68A] border border-[#FF9933]/50 text-xs font-bold shadow flex items-center gap-1 group-hover:bg-[#FF9933] group-hover:text-[#090605] transition-colors">
                     <Eye className="w-3.5 h-3.5" />
                     Product Specs
                   </div>
