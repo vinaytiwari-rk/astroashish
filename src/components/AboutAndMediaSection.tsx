@@ -2,8 +2,13 @@ import { motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon } from './SocialIcons';
 import { CONTACT, EXPERTISE_AREAS, TESTIMONIALS, buildWhatsAppUrl } from '../data/astroData';
+import type { TestimonialItem } from '../hooks/useSiteData';
 
-export default function AboutAndMediaSection() {
+export default function AboutAndMediaSection({
+  testimonials = TESTIMONIALS,
+}: {
+  testimonials?: TestimonialItem[];
+}) {
   return (
     <>
       {/* Section 2: Founder's Desk & Philosophy (Single Cleanly Framed Portrait) */}
@@ -130,21 +135,21 @@ export default function AboutAndMediaSection() {
             <div className="lg:col-span-5 bg-[#140D09]/92 border border-[#2E2019] rounded-2xl p-8 flex flex-col justify-between">
               <div className="space-y-4">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#FF9933]">
-                  01 · {TESTIMONIALS[0].topic}
+                  01 · {testimonials[0]?.topic}
                 </span>
                 <p className="font-serif italic text-2xl text-zinc-100 leading-relaxed">
-                  “{TESTIMONIALS[0].quote}”
+                  “{testimonials[0]?.quote}”
                 </p>
               </div>
               <div className="pt-6 mt-6 border-t border-[#2E2019]">
-                <div className="font-bold text-white text-sm">{TESTIMONIALS[0].name}</div>
-                <div className="text-xs text-zinc-400">{TESTIMONIALS[0].city}</div>
+                <div className="font-bold text-white text-sm">{testimonials[0]?.name}</div>
+                <div className="text-xs text-zinc-400">{testimonials[0]?.city}</div>
               </div>
             </div>
 
             {/* 2 Stacked Quotes Right */}
             <div className="lg:col-span-7 space-y-6">
-              {TESTIMONIALS.slice(1).map((t, i) => (
+              {testimonials.slice(1).map((t, i) => (
                 <div
                   key={t.name}
                   className="bg-[#140D09]/92 border border-[#2E2019] rounded-2xl p-7 flex flex-col justify-between"

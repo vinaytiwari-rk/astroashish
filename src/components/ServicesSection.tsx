@@ -4,7 +4,7 @@ import {
   Sparkles, Heart, Briefcase, Compass, Hash, Sun, Layers, Flame,
   Gem, Coins, HelpCircle, BookOpen, ArrowRight, CheckCircle2,
 } from 'lucide-react';
-import { SERVICES, buildWhatsAppUrl, type ServiceCategory } from '../data/astroData';
+import { SERVICES, buildWhatsAppUrl, type ServiceCategory, type ServiceItem } from '../data/astroData';
 
 const ICON_MAP: Record<string, typeof Sparkles> = {
   'live-kundali': Sun,
@@ -78,14 +78,18 @@ const CATEGORIES: ServiceCategory[] = [
   'Reiki & Crystal Healing',
 ];
 
-export default function ServicesSection() {
+export default function ServicesSection({
+  services = SERVICES,
+}: {
+  services?: ServiceItem[];
+}) {
   const [activeCategory, setActiveCategory] = useState<ServiceCategory>('All');
-  const [selectedId, setSelectedId] = useState<string>(SERVICES[0].id);
+  const [selectedId, setSelectedId] = useState<string>(services[0]?.id ?? '');
 
   const filteredServices =
     activeCategory === 'All'
-      ? SERVICES
-      : SERVICES.filter((s) => s.categoryGroup === activeCategory);
+      ? services
+      : services.filter((s) => s.categoryGroup === activeCategory);
 
   const activeService =
     filteredServices.find((s) => s.id === selectedId) ?? filteredServices[0];
@@ -93,7 +97,7 @@ export default function ServicesSection() {
   const handleCategoryChange = (cat: ServiceCategory) => {
     setActiveCategory(cat);
     const nextList =
-      cat === 'All' ? SERVICES : SERVICES.filter((s) => s.categoryGroup === cat);
+      cat === 'All' ? services : services.filter((s) => s.categoryGroup === cat);
     if (nextList.length > 0 && !nextList.some((s) => s.id === selectedId)) {
       setSelectedId(nextList[0].id);
     }

@@ -31,11 +31,13 @@ export interface CartEntry {
 }
 
 export default function StoreAndCartSection({
+  products = STORE_PRODUCTS,
   cart,
   setCart,
   cartOpen,
   setCartOpen,
 }: {
+  products?: StoreItem[];
   cart: CartEntry[];
   setCart: React.Dispatch<React.SetStateAction<CartEntry[]>>;
   cartOpen: boolean;
@@ -45,8 +47,8 @@ export default function StoreAndCartSection({
 
   const filtered =
     activeCollection === 'All'
-      ? STORE_PRODUCTS
-      : STORE_PRODUCTS.filter((p) => p.collection === activeCollection);
+      ? products
+      : products.filter((p) => p.collection === activeCollection);
 
   const addToCart = (product: StoreItem) => {
     setCart((prev) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import CosmicAtmosphere from './components/CosmicAtmosphere';
 import HeroSection from './components/HeroSection';
@@ -12,6 +12,8 @@ import VastuRemediesSection from './components/VastuRemediesSection';
 import KnowledgeAndProcessSection from './components/KnowledgeAndProcessSection';
 import NumerologyCalculator from './components/NumerologyCalculator';
 import BookingAndFooter from './components/BookingAndFooter';
+import AdminDashboard from './components/AdminDashboard';
+import { useSiteData } from './hooks/useSiteData';
 
 const VASTU_MARQUEE_ITEMS = [
   'Sunrise Art — New Beginnings & Positivity',
@@ -26,12 +28,46 @@ const VASTU_MARQUEE_ITEMS = [
 export function App() {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [isAdminRoute, setIsAdminRoute] = useState(
+    () => window.location.pathname === '/admin' || window.location.hash === '#admin'
+  );
+
+  const { paintings, storeProducts, services, testimonials, refresh } = useSiteData();
+
+  useEffect(() => {
+    const onNav = () => {
+      setIsAdminRoute(
+        window.location.pathname === '/admin' || window.location.hash === '#admin'
+      );
+    };
+    window.addEventListener('popstate', onNav);
+    window.addEventListener('hashchange', onNav);
+    return () => {
+      window.removeEventListener('popstate', onNav);
+      window.removeEventListener('hashchange', onNav);
+    };
+  }, []);
+
+  if (isAdminRoute) {
+    return (
+      <AdminDashboard
+        paintings={paintings}
+        storeProducts={storeProducts}
+        services={services}
+        testimonials={testimonials}
+        onRefresh={refresh}
+        onExit={() => {
+          window.history.pushState({}, '', '/');
+          setIsAdminRoute(false);
+        }}
+      />
+    );
+  }
 
   const cartCount = cart.reduce((sum, entry) => sum + entry.qty, 0);
 
   return (
     <div className="relative min-h-screen flex flex-col bg-[#090605] text-white">
-      {/* Site-wide Constellations, Stars, Sun, Moon, Rahu & Ketu Background */}
       <CosmicAtmosphere />
 
       <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
@@ -40,11 +76,12 @@ export function App() {
         <SacredMarquee />
         <QuickCategoryStrip />
         <SacredDeitiesSection />
-        <AboutAndMediaSection />
-        <ServicesSection />
+        <AboutAndMediaSection testimonials={testimonials} />
+        <ServicesSection services={services} />
         <SacredMarquee items={VASTU_MARQUEE_ITEMS} reverse />
-        <VastuRemediesSection />
+        <VastuRemediesSection paintings={paintings} />
         <StoreAndCartSection
+          products={storeProducts}
           cart={cart}
           setCart={setCart}
           cartOpen={cartOpen}

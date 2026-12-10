@@ -231,6 +231,9 @@ export default function BookingAndFooter() {
               <a href="#about" className="block hover:text-[#FDE68A] transition-colors">
                 About Pt. Ashish Bhardwaj
               </a>
+              <a href="/admin" className="block text-[#FF9933] hover:text-[#FDE68A] font-semibold transition-colors">
+                Admin Studio Login
+              </a>
             </div>
 
             <div className="space-y-3 text-sm">

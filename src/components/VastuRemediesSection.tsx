@@ -15,7 +15,11 @@ import {
 } from 'lucide-react';
 import { VASTU_REMEDIES, CONTACT, buildWhatsAppUrl, type RemedyProduct } from '../data/astroData';
 
-export default function VastuRemediesSection() {
+export default function VastuRemediesSection({
+  paintings = VASTU_REMEDIES,
+}: {
+  paintings?: RemedyProduct[];
+}) {
   const [selectedProduct, setSelectedProduct] = useState<RemedyProduct | null>(null);
 
   // Custom Room Vastu Painting Studio state
@@ -99,7 +103,7 @@ export default function VastuRemediesSection() {
 
         {/* 4 Vastu Painting Product Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
-          {VASTU_REMEDIES.map((item, idx) => (
+          {paintings.map((item, idx) => (
             <motion.div
               key={item.id}
               initial={{ opacity: 0, y: 28 }}
