@@ -91,13 +91,12 @@ export default function SacredDeitiesSection() {
               transition={{ duration: 0.45, delay: idx * 0.06 }}
               className={`group rounded-2xl overflow-hidden bg-[#140D09]/92 border ${deity.accent} transition-all shadow-xl flex flex-col justify-between`}
             >
-              <div className="relative h-64 overflow-hidden bg-[#090605] border-b border-[#2E2019]">
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#090605] border-b border-[#2E2019] p-2">
                 <img
                   src={deity.image}
                   alt={deity.name}
-                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-contain rounded-xl group-hover:scale-[1.03] transition-transform duration-700"
                 />
-                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#140D09] to-transparent" />
               </div>
 
               <div className="p-6 space-y-2.5">
