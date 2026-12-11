@@ -86,34 +86,73 @@ export default function CosmicAtmosphere() {
       drawConstellation(constellationA);
       drawConstellation(constellationB);
 
-      // 3. Glowing Sun (Surya) top-center-right
-      const sunX = w * 0.48;
-      const sunY = h * 0.16;
-      const sunGlow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 38);
-      sunGlow.addColorStop(0, 'rgba(255, 180, 60, 0.95)');
-      sunGlow.addColorStop(0.45, 'rgba(255, 153, 51, 0.35)');
+      // 3. Moving Solar System (Sun at center-right + Orbiting Planets + Crescent Moon)
+      const sunX = w * 0.52;
+      const sunY = h * 0.42;
+
+      const orbits = [
+        { rx: 58, ry: 28, speed: 1.5, r: 3.2, color: '#CBD5E1', phase: 0.4 },     // Mercury
+        { rx: 92, ry: 44, speed: 1.1, r: 4.5, color: '#FDE68A', phase: 1.9 },     // Venus
+        { rx: 132, ry: 62, speed: 0.85, r: 5, color: '#60A5FA', phase: 3.4 },     // Earth
+        { rx: 172, ry: 82, speed: 0.62, r: 4, color: '#F87171', phase: 5.1 },     // Mars
+        { rx: 225, ry: 106, speed: 0.42, r: 7.5, color: '#FBBF24', phase: 2.3 },  // Jupiter
+        { rx: 280, ry: 132, speed: 0.28, r: 6.5, color: '#FDE047', phase: 4.6, ring: true }, // Saturn
+      ];
+
+      orbits.forEach((orb) => {
+        ctx.beginPath();
+        ctx.ellipse(sunX, sunY, orb.rx, orb.ry, -0.18, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 179, 92, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const ang = t * orb.speed + orb.phase;
+        const cosRot = Math.cos(-0.18);
+        const sinRot = Math.sin(-0.18);
+        const lx = orb.rx * Math.cos(ang);
+        const ly = orb.ry * Math.sin(ang);
+        const px = sunX + lx * cosRot - ly * sinRot;
+        const py = sunY + lx * sinRot + ly * cosRot;
+
+        ctx.beginPath();
+        ctx.arc(px, py, orb.r, 0, Math.PI * 2);
+        ctx.fillStyle = orb.color;
+        ctx.fill();
+
+        if (orb.ring) {
+          ctx.beginPath();
+          ctx.ellipse(px, py, orb.r * 2.1, orb.r * 0.75, 0.35, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.7)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      });
+
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 5, sunX, sunY, 52);
+      sunGlow.addColorStop(0, 'rgba(255, 195, 70, 0.95)');
+      sunGlow.addColorStop(0.45, 'rgba(255, 153, 51, 0.38)');
       sunGlow.addColorStop(1, 'rgba(255, 153, 51, 0)');
       ctx.fillStyle = sunGlow;
       ctx.beginPath();
-      ctx.arc(sunX, sunY, 38, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, 52, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(sunX, sunY, 10, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, 13, 0, Math.PI * 2);
       ctx.fillStyle = '#FF9933';
       ctx.fill();
 
-      // 4. Crescent Moon (Chandra) bottom-center-left
-      const moonX = w * 0.38;
-      const moonY = h * 0.80;
+      // 4. Crescent Moon (Chandra) drifting gently
+      const moonX = w * 0.22 + Math.sin(t * 0.35) * 14;
+      const moonY = h * 0.76 + Math.cos(t * 0.35) * 8;
       ctx.save();
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 13, 0, Math.PI * 2);
+      ctx.arc(moonX, moonY, 14, 0, Math.PI * 2);
       ctx.fillStyle = '#FDE68A';
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(moonX + 5, moonY - 3, 11, 0, Math.PI * 2);
-      ctx.fillStyle = '#120A07';
+      ctx.arc(moonX + 5.5, moonY - 3, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#090605';
       ctx.fill();
       ctx.restore();
 

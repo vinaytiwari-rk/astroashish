@@ -27,27 +27,31 @@
   }
 }
 
-/* Cosmic Dark Brown-Obsidian Backgrounds (Inspired by localhost:3000) */
+/* Cosmic Dark Brown-Obsidian Backgrounds (Translucent so Solar System canvas shows on all sections) */
 .bg-cosmic-hero {
   background:
-    radial-gradient(ellipse 60% 50% at 15% 40%, rgba(212, 162, 76, 0.18) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 45% at 85% 25%, rgba(255, 153, 51, 0.14) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 45% at 70% 85%, rgba(46, 213, 115, 0.08) 0%, transparent 70%),
-    linear-gradient(135deg, #090605 0%, #1A0F0A 48%, #0E0806 100%);
+    radial-gradient(ellipse 60% 50% at 15% 40%, rgba(212, 162, 76, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 85% 25%, rgba(255, 153, 51, 0.10) 0%, transparent 70%),
+    linear-gradient(135deg, rgba(9, 6, 5, 0.45) 0%, rgba(26, 15, 10, 0.38) 48%, rgba(14, 8, 6, 0.45) 100%);
 }
 
 .bg-cosmic-deep {
   background:
-    radial-gradient(circle at 12% 20%, rgba(212, 162, 76, 0.10) 0%, transparent 45%),
-    radial-gradient(circle at 88% 80%, rgba(255, 153, 51, 0.10) 0%, transparent 45%),
-    linear-gradient(180deg, #0B0705 0%, #150D09 50%, #0B0705 100%);
+    radial-gradient(circle at 12% 20%, rgba(212, 162, 76, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 88% 80%, rgba(255, 153, 51, 0.08) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(11, 7, 5, 0.42) 0%, rgba(21, 13, 9, 0.36) 50%, rgba(11, 7, 5, 0.42) 100%);
 }
 
 .bg-cosmic-indigo {
   background:
-    radial-gradient(circle at 85% 18%, rgba(46, 213, 115, 0.08) 0%, transparent 42%),
-    radial-gradient(circle at 15% 82%, rgba(255, 153, 51, 0.11) 0%, transparent 45%),
-    linear-gradient(160deg, #100907 0%, #1C100B 52%, #0D0705 100%);
+    radial-gradient(circle at 85% 18%, rgba(46, 213, 115, 0.07) 0%, transparent 42%),
+    radial-gradient(circle at 15% 82%, rgba(255, 153, 51, 0.09) 0%, transparent 45%),
+    linear-gradient(160deg, rgba(16, 9, 7, 0.42) 0%, rgba(28, 16, 11, 0.36) 52%, rgba(13, 7, 5, 0.42) 100%);
+}
+
+main > section,
+main > footer {
+  background-color: rgba(10, 6, 4, 0.38) !important;
 }
 
 .bg-architectural-grid {
