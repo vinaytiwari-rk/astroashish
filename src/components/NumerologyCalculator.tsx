@@ -11,6 +11,7 @@ import {
   Printer,
 } from 'lucide-react';
 import { buildWhatsAppUrl } from '../data/astroData';
+import { RASHIS, computeLahiriPositions, formatDeg } from '../lib/vedicAstro';
 
 const CHALDEAN_MAP: Record<string, number> = {
   A: 1, I: 1, J: 1, Q: 1, Y: 1,
@@ -39,31 +40,6 @@ const PLANET_INFO: Record<
 };
 
 const LO_SHU_ORDER = [4, 9, 2, 3, 5, 7, 8, 1, 6];
-
-const RASHIS = [
-  { id: 0, name: 'Mesha (Aries)', element: 'Fire', lord: 'Mars' },
-  { id: 1, name: 'Vrishabha (Taurus)', element: 'Earth', lord: 'Venus' },
-  { id: 2, name: 'Mithuna (Gemini)', element: 'Air', lord: 'Mercury' },
-  { id: 3, name: 'Karka (Cancer)', element: 'Water', lord: 'Moon' },
-  { id: 4, name: 'Simha (Leo)', element: 'Fire', lord: 'Sun' },
-  { id: 5, name: 'Kanya (Virgo)', element: 'Earth', lord: 'Mercury' },
-  { id: 6, name: 'Tula (Libra)', element: 'Air', lord: 'Venus' },
-  { id: 7, name: 'Vrishchika (Scorpio)', element: 'Water', lord: 'Mars' },
-  { id: 8, name: 'Dhanu (Sagittarius)', element: 'Fire', lord: 'Jupiter' },
-  { id: 9, name: 'Makara (Capricorn)', element: 'Earth', lord: 'Saturn' },
-  { id: 10, name: 'Kumbha (Aquarius)', element: 'Air', lord: 'Saturn' },
-  { id: 11, name: 'Meena (Pisces)', element: 'Water', lord: 'Jupiter' },
-];
-
-const NAKSHATRAS = [
-  'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra',
-  'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni',
-  'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
-  'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha',
-  'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati',
-];
-
-const DASHA_LORDS = ['Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury'];
 
 const ORACLE_CARDS = [
   {
@@ -125,59 +101,55 @@ export default function NumerologyCalculator() {
   const [oracleQuestion, setOracleQuestion] = useState('');
   const [drawnCardIndex, setDrawnCardIndex] = useState<number | null>(null);
 
-  // Compute Janam Kundali Software Chart
+  // Compute Janam Kundali Software Chart (Lahiri Chitrapaksha Ayanamsa)
   const kundaliChart = useMemo(() => {
     const [yStr, mStr, dStr] = (kDob || '1995-08-15').split('-');
     const [hhStr, mmStr] = (kTime || '07:30').split(':');
     const year = Number(yStr) || 1995;
     const month = Number(mStr) || 8;
     const day = Number(dStr) || 15;
-    const hour = Number(hhStr) || 7;
-    const minute = Number(mmStr) || 30;
+    const hour = Number(hhStr) || 0;
+    const minute = Number(mmStr) || 0;
 
-    // Approximate Solar Rashi (Mesha starts mid-April)
-    const sunIdx = (month + (day >= 14 ? 8 : 7)) % 12;
-    // Approximate Lagna based on Sun + birth hour (2 hours per sign)
-    const lagnaOffset = Math.floor((hour + minute / 60 - 6 + 24) / 2) % 12;
-    const lagnaIdx = (sunIdx + lagnaOffset) % 12;
-    // Deterministic Moon Rashi & Nakshatra from date + time
-    const lunarSeed = Math.floor(year * 365.25 + month * 30.4 + day + hour / 24);
-    const moonIdx = lunarSeed % 12;
-    const nakshatraIdx = lunarSeed % 27;
-    const pada = (hour % 4) + 1;
-    const dashaLord = DASHA_LORDS[nakshatraIdx % 9];
+    const pos = computeLahiriPositions(year, month, day, hour, minute, kPlace);
+    const lagnaIdx = pos.lagnaRashi.id;
 
-    // Place 9 planets across 12 houses relative to Lagna
     const houses: Record<number, string[]> = {
       1: [], 2: [], 3: [], 4: [], 5: [], 6: [],
       7: [], 8: [], 9: [], 10: [], 11: [], 12: [],
     };
-    const sunHouse = ((sunIdx - lagnaIdx + 12) % 12) + 1;
-    const moonHouse = ((moonIdx - lagnaIdx + 12) % 12) + 1;
+    const houseOf = (deg: number) => ((Math.floor(deg / 30) - lagnaIdx + 12) % 12) + 1;
+
     houses[1].push('Lg');
-    houses[sunHouse].push('Su');
-    houses[moonHouse].push('Mo');
-    houses[((sunHouse + 1) % 12) + 1].push('Me');
-    houses[((sunHouse + 10) % 12) + 1].push('Ve');
-    houses[((year + month) % 12) + 1].push('Ma');
-    houses[((year + 4) % 12) + 1].push('Ju');
-    houses[((year + 7) % 12) + 1].push('Sa');
-    const rahuHouse = ((day + month) % 12) + 1;
-    const ketuHouse = ((rahuHouse + 5) % 12) + 1;
-    houses[rahuHouse].push('Ra');
-    houses[ketuHouse].push('Ke');
+    houses[houseOf(pos.sunDeg)].push('Su');
+    houses[houseOf(pos.moonDeg)].push('Mo');
+    houses[houseOf(pos.marsDeg)].push('Ma');
+    houses[houseOf(pos.mercuryDeg)].push('Me');
+    houses[houseOf(pos.jupiterDeg)].push('Ju');
+    houses[houseOf(pos.venusDeg)].push('Ve');
+    houses[houseOf(pos.saturnDeg)].push('Sa');
+    houses[houseOf(pos.rahuDeg)].push('Ra');
+    houses[houseOf(pos.ketuDeg)].push('Ke');
+
+    const ayaD = Math.floor(pos.ayanamsa);
+    const ayaM = Math.floor((pos.ayanamsa - ayaD) * 60);
+    const ayanamsaStr = `${ayaD}°${String(ayaM).padStart(2, '0')}'`;
 
     return {
-      lagna: RASHIS[lagnaIdx],
-      sun: RASHIS[sunIdx],
-      moon: RASHIS[moonIdx],
-      nakshatra: NAKSHATRAS[nakshatraIdx],
-      pada,
-      dashaLord,
+      lagna: pos.lagnaRashi,
+      sun: pos.sunRashi,
+      moon: pos.moonRashi,
+      nakshatra: pos.nakshatra,
+      pada: pos.pada,
+      dashaLord: pos.dashaLord,
       houses,
       lagnaNum: lagnaIdx + 1,
+      ayanamsaStr,
+      lagnaDegStr: formatDeg(pos.lagnaDeg),
+      moonDegStr: formatDeg(pos.moonDeg),
+      sunDegStr: formatDeg(pos.sunDeg),
     };
-  }, [kDob, kTime]);
+  }, [kDob, kTime, kPlace]);
 
   const result = useMemo(() => {
     if (!dob) return null;
@@ -387,11 +359,14 @@ export default function NumerologyCalculator() {
                 </div>
 
                 <div className="rounded-xl bg-[#090605]/70 border border-[#2E2019] p-4 space-y-1.5 text-xs text-zinc-300">
-                  <div><strong className="text-[#FF9933]">Lagna (Ascendant):</strong> {kundaliChart.lagna.name}</div>
-                  <div><strong className="text-[#FF9933]">Chandra Rashi:</strong> {kundaliChart.moon.name}</div>
-                  <div><strong className="text-[#FF9933]">Surya Rashi:</strong> {kundaliChart.sun.name}</div>
+                  <div><strong className="text-[#FF9933]">Lagna (Ascendant):</strong> {kundaliChart.lagna.name} ({kundaliChart.lagnaDegStr})</div>
+                  <div><strong className="text-[#FF9933]">Chandra Rashi:</strong> {kundaliChart.moon.name} ({kundaliChart.moonDegStr})</div>
+                  <div><strong className="text-[#FF9933]">Surya Rashi:</strong> {kundaliChart.sun.name} ({kundaliChart.sunDegStr})</div>
                   <div><strong className="text-[#2ED573]">Janma Nakshatra:</strong> {kundaliChart.nakshatra} (Pada {kundaliChart.pada})</div>
                   <div><strong className="text-[#5B9BFF]">Birth Dasha Lord:</strong> {kundaliChart.dashaLord} Mahadasha</div>
+                  <div className="pt-1 border-t border-[#2E2019] text-[11px] text-zinc-400">
+                    Ayanamsa: <strong className="text-[#FDE68A]">Lahiri Chitrapaksha ({kundaliChart.ayanamsaStr})</strong>
+                  </div>
                 </div>
               </div>
 
@@ -481,11 +456,12 @@ export default function NumerologyCalculator() {
                         ['Full Name', kName || 'Native'],
                         ['Birth Date & Time', `${kDob} at ${kTime}`],
                         ['Birth Place', kPlace],
-                        ['Lagna (Ascendant)', kundaliChart.lagna.name],
-                        ['Chandra (Moon) Rashi', kundaliChart.moon.name],
-                        ['Surya (Sun) Rashi', kundaliChart.sun.name],
+                        ['Lagna (Ascendant)', `${kundaliChart.lagna.name} (${kundaliChart.lagnaDegStr})`],
+                        ['Chandra (Moon) Rashi', `${kundaliChart.moon.name} (${kundaliChart.moonDegStr})`],
+                        ['Surya (Sun) Rashi', `${kundaliChart.sun.name} (${kundaliChart.sunDegStr})`],
                         ['Janma Nakshatra', `${kundaliChart.nakshatra} (Pada ${kundaliChart.pada})`],
                         ['Birth Dasha Lord', `${kundaliChart.dashaLord} Mahadasha`],
+                        ['Ayanamsa System', `Lahiri Chitrapaksha (${kundaliChart.ayanamsaStr})`],
                       ])
                     }
                     className="inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#1F140E] border border-[#FF9933]/40 text-[#FDE68A] text-sm font-bold hover:bg-[#2E2019] cursor-pointer"

@@ -1,4 +1,5 @@
 import { Sun, Moon, Clock, Sparkles } from 'lucide-react';
+import { computeLahiriPanchang } from '../lib/vedicAstro';
 
 const VARA_DATA = [
   { vara: 'Ravivaar (Sunday)', planet: 'Surya (Sun)', rahuKaal: '04:30 PM – 06:00 PM', color: 'Saffron / Gold', mantra: 'ॐ सूर्याय नमः' },
@@ -10,30 +11,10 @@ const VARA_DATA = [
   { vara: 'Shanivaar (Saturday)', planet: 'Shani (Saturn)', rahuKaal: '09:00 AM – 10:30 AM', color: 'Deep Indigo', mantra: 'ॐ शं शनैश्चराय नमः' },
 ];
 
-const TITHIS = [
-  'Pratipada', 'Dwitiya', 'Tritiya', 'Chaturthi', 'Panchami',
-  'Shashthi', 'Saptami', 'Ashtami', 'Navami', 'Dashami',
-  'Ekadashi', 'Dwadashi', 'Trayodashi', 'Chaturdashi', 'Purnima / Amavasya',
-];
-
-const NAKSHATRAS = [
-  'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra',
-  'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni',
-  'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha',
-  'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha',
-  'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati',
-];
-
 export default function PanchangWidget() {
   const now = new Date();
-  const dayInfo = VARA_DATA[now.getDay()];
-
-  // Approximate Lunar Tithi & Nakshatra from synodic reference
-  const daysSinceRef = Math.floor((now.getTime() - new Date('2025-01-01T00:00:00Z').getTime()) / 86400000);
-  const lunarDay = ((daysSinceRef % 30) + 30) % 30;
-  const paksha = lunarDay < 15 ? 'Shukla Paksha' : 'Krishna Paksha';
-  const tithi = TITHIS[lunarDay % 15];
-  const nakshatra = NAKSHATRAS[((daysSinceRef % 27) + 27) % 27];
+  const p = computeLahiriPanchang(now);
+  const dayInfo = VARA_DATA[p.dayOfWeek];
 
   const dateLabel = now.toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -62,9 +43,12 @@ export default function PanchangWidget() {
           <div className="flex items-center gap-2.5 text-xs">
             <Moon className="w-4 h-4 text-[#FDE68A] shrink-0" />
             <div>
-              <div className="text-zinc-400">Tithi &amp; Paksha</div>
+              <div className="text-zinc-400">Tithi &amp; Paksha (Lahiri)</div>
               <div className="font-semibold text-white">
-                {paksha} {tithi}
+                {p.paksha} {p.tithiName}
+              </div>
+              <div className="text-[10px] text-zinc-400">
+                Yoga: {p.yoga} • Karana: {p.karana}
               </div>
             </div>
           </div>
@@ -72,9 +56,12 @@ export default function PanchangWidget() {
           <div className="flex items-center gap-2.5 text-xs">
             <Sparkles className="w-4 h-4 text-[#2ED573] shrink-0" />
             <div>
-              <div className="text-zinc-400">Nakshatra &amp; Planet</div>
+              <div className="text-zinc-400">Nakshatra &amp; Ayanamsa</div>
               <div className="font-semibold text-white">
-                {nakshatra} • {dayInfo.planet}
+                {p.nakshatra} (P{p.pada}) • {p.moonRashi}
+              </div>
+              <div className="text-[10px] text-zinc-400">
+                Lahiri Ayanamsa: {p.ayanamsaStr}
               </div>
             </div>
           </div>
