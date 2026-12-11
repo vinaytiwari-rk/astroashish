@@ -61,11 +61,11 @@ export default function HoroscopeWheel({
 
   return (
     <div
-      className={`relative select-none ${interactive ? '' : 'pointer-events-none'} drop-shadow-[0_0_28px_rgba(200,155,60,0.35)] ${className}`}
+      className={`relative select-none ${interactive ? '' : 'pointer-events-none'} drop-shadow-[0_0_42px_rgba(255,179,71,0.58)] ${className}`}
       aria-hidden={!interactive}
     >
       {/* Outer Glow Aura */}
-      <div className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(200,155,60,0.18)_0%,transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,153,51,0.32)_0%,rgba(253,230,138,0.1)_48%,transparent_72%)]" />
 
       {/* Outer 12-Rashi Zodiac Wheel (Clockwise, pauses on hover if interactive) */}
       <svg

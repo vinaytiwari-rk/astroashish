@@ -139,14 +139,14 @@ export default function HeroSection({
           {/* LEFT COLUMN: Clean Rotating Horoscope Wheel (No Rashi description) */}
           <div className="lg:col-span-5 flex items-center justify-center relative">
             <div
-              className="pointer-events-none absolute w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] rounded-full opacity-35 blur-3xl"
+              className="pointer-events-none absolute w-[400px] h-[400px] sm:w-[520px] sm:h-[520px] rounded-full opacity-55 blur-3xl"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(255,153,51,0.55) 0%, rgba(253,230,138,0.16) 55%, transparent 75%)',
+                  'radial-gradient(circle, rgba(255,153,51,0.65) 0%, rgba(253,230,138,0.24) 50%, transparent 75%)',
               }}
             />
             <div className="relative z-10 flex items-center justify-center">
-              <HoroscopeWheel className="w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] lg:w-[420px] lg:h-[420px]" />
+              <HoroscopeWheel className="w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] lg:w-[480px] lg:h-[480px]" />
             </div>
           </div>
 
