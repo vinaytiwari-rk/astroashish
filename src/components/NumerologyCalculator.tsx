@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Calculator,
@@ -88,6 +88,20 @@ export default function NumerologyCalculator() {
   const [kDob, setKDob] = useState('1995-08-15');
   const [kTime, setKTime] = useState('07:30');
   const [kPlace, setKPlace] = useState('New Delhi, India');
+
+  useEffect(() => {
+    const onQuickKundali = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ name?: string; dob?: string; time?: string; place?: string }>).detail;
+      if (!detail) return;
+      if (detail.name) setKName(detail.name);
+      if (detail.dob) setKDob(detail.dob);
+      if (detail.time) setKTime(detail.time);
+      if (detail.place) setKPlace(detail.place);
+      setActiveTab('kundali-engine');
+    };
+    window.addEventListener('astroav:kundali', onQuickKundali);
+    return () => window.removeEventListener('astroav:kundali', onQuickKundali);
+  }, []);
 
   // Engine 1: Numerology
   const [name, setName] = useState('');

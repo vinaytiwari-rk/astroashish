@@ -1,16 +1,25 @@
-const RASHIS = [
-  { symbol: '♈', name: 'Mesha' },
-  { symbol: '♉', name: 'Vrishabha' },
-  { symbol: '♊', name: 'Mithuna' },
-  { symbol: '♋', name: 'Karka' },
-  { symbol: '♌', name: 'Simha' },
-  { symbol: '♍', name: 'Kanya' },
-  { symbol: '♎', name: 'Tula' },
-  { symbol: '♏', name: 'Vrishchika' },
-  { symbol: '♐', name: 'Dhanu' },
-  { symbol: '♑', name: 'Makara' },
-  { symbol: '♒', name: 'Kumbha' },
-  { symbol: '♓', name: 'Meena' },
+export interface RashiInsight {
+  symbol: string;
+  name: string;
+  english: string;
+  planet: string;
+  element: string;
+  insight: string;
+}
+
+export const RASHI_INSIGHTS: RashiInsight[] = [
+  { symbol: '♈', name: 'Mesha', english: 'Aries', planet: 'Mangal (Mars)', element: 'Fire', insight: 'Channel bold energy into one focused goal; avoid rushed decisions.' },
+  { symbol: '♉', name: 'Vrishabha', english: 'Taurus', planet: 'Shukra (Venus)', element: 'Earth', insight: 'Steady patience brings financial clarity and harmony at home.' },
+  { symbol: '♊', name: 'Mithuna', english: 'Gemini', planet: 'Budh (Mercury)', element: 'Air', insight: 'Clear communication opens a delayed career or partnership door.' },
+  { symbol: '♋', name: 'Karka', english: 'Cancer', planet: 'Chandra (Moon)', element: 'Water', insight: 'Trust your intuition and nurture calm boundaries in relationships.' },
+  { symbol: '♌', name: 'Simha', english: 'Leo', planet: 'Surya (Sun)', element: 'Fire', insight: 'Step forward with quiet confidence; recognition follows consistency.' },
+  { symbol: '♍', name: 'Kanya', english: 'Virgo', planet: 'Budh (Mercury)', element: 'Earth', insight: 'Organize your workspace and daily routine for rapid mental clarity.' },
+  { symbol: '♎', name: 'Tula', english: 'Libra', planet: 'Shukra (Venus)', element: 'Air', insight: 'Balance giving and receiving; auspicious timing for peace & art.' },
+  { symbol: '♏', name: 'Vrishchika', english: 'Scorpio', planet: 'Mangal (Mars)', element: 'Water', insight: 'Deep transformation is underway—release old doubts and stay grounded.' },
+  { symbol: '♐', name: 'Dhanu', english: 'Sagittarius', planet: 'Guru (Jupiter)', element: 'Fire', insight: 'Seek higher wisdom and long-term vision before signing commitments.' },
+  { symbol: '♑', name: 'Makara', english: 'Capricorn', planet: 'Shani (Saturn)', element: 'Earth', insight: 'Disciplined effort today builds lasting stability and respect.' },
+  { symbol: '♒', name: 'Kumbha', english: 'Aquarius', planet: 'Shani (Saturn)', element: 'Air', insight: 'Original ideas shine—collaborate with people who share your values.' },
+  { symbol: '♓', name: 'Meena', english: 'Pisces', planet: 'Guru (Jupiter)', element: 'Water', insight: 'Meditation, mantra, and creative rest restore your spiritual balance.' },
 ];
 
 const GRAHAS = [
@@ -25,30 +34,50 @@ const GRAHAS = [
   'Ketu',
 ];
 
+function sectorPath(cx: number, cy: number, rIn: number, rOut: number, startDeg: number, endDeg: number) {
+  const sRad = ((startDeg - 90) * Math.PI) / 180;
+  const eRad = ((endDeg - 90) * Math.PI) / 180;
+  const x1 = cx + rOut * Math.cos(sRad);
+  const y1 = cy + rOut * Math.sin(sRad);
+  const x2 = cx + rOut * Math.cos(eRad);
+  const y2 = cy + rOut * Math.sin(eRad);
+  const x3 = cx + rIn * Math.cos(eRad);
+  const y3 = cy + rIn * Math.sin(eRad);
+  const x4 = cx + rIn * Math.cos(sRad);
+  const y4 = cy + rIn * Math.sin(sRad);
+  return `M ${x1} ${y1} A ${rOut} ${rOut} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${rIn} ${rIn} 0 0 0 ${x4} ${y4} Z`;
+}
+
 export default function HoroscopeWheel({
   className = 'w-[320px] h-[320px]',
+  selectedRashi,
+  onSelectRashi,
 }: {
   className?: string;
+  selectedRashi?: string | null;
+  onSelectRashi?: (rashi: RashiInsight) => void;
 }) {
+  const interactive = Boolean(onSelectRashi);
+
   return (
     <div
-      className={`relative select-none pointer-events-none drop-shadow-[0_0_28px_rgba(200,155,60,0.35)] ${className}`}
-      aria-hidden="true"
+      className={`relative select-none ${interactive ? '' : 'pointer-events-none'} drop-shadow-[0_0_28px_rgba(200,155,60,0.35)] ${className}`}
+      aria-hidden={!interactive}
     >
       {/* Outer Glow Aura */}
-      <div className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(200,155,60,0.18)_0%,transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(200,155,60,0.18)_0%,transparent_70%)]" />
 
-      {/* Outer 12-Rashi Zodiac Wheel (Clockwise) */}
+      {/* Outer 12-Rashi Zodiac Wheel (Clockwise, pauses on hover if interactive) */}
       <svg
         viewBox="0 0 600 600"
-        className="w-full h-full text-[#E5C16C] animate-spin-slow"
+        className={`w-full h-full text-[#E5C16C] animate-spin-slow ${interactive ? 'hover:[animation-play-state:paused]' : ''}`}
         fill="none"
       >
         <circle cx="300" cy="300" r="286" stroke="currentColor" strokeWidth="2.2" strokeOpacity="0.9" />
         <circle cx="300" cy="300" r="272" stroke="#FFF3C4" strokeWidth="1" strokeDasharray="3 5" strokeOpacity="0.7" />
         <circle cx="300" cy="300" r="214" stroke="currentColor" strokeWidth="1.8" strokeOpacity="0.85" />
 
-        {RASHIS.map((rashi, idx) => {
+        {RASHI_INSIGHTS.map((rashi, idx) => {
           const angleDeg = idx * 30;
           const angleRad = ((angleDeg - 90) * Math.PI) / 180;
           const midRad = ((angleDeg + 15 - 90) * Math.PI) / 180;
@@ -62,9 +91,21 @@ export default function HoroscopeWheel({
           const symY = 300 + 252 * Math.sin(midRad);
           const lblX = 300 + 231 * Math.cos(midRad);
           const lblY = 300 + 231 * Math.sin(midRad);
+          const isSelected = selectedRashi === rashi.name;
 
           return (
-            <g key={rashi.name}>
+            <g
+              key={rashi.name}
+              onClick={() => onSelectRashi?.(rashi)}
+              className={interactive ? 'cursor-pointer group' : ''}
+            >
+              {interactive && (
+                <path
+                  d={sectorPath(300, 300, 214, 286, angleDeg, angleDeg + 30)}
+                  fill={isSelected ? 'rgba(255, 153, 51, 0.32)' : 'rgba(255, 153, 51, 0.01)'}
+                  className="hover:fill-[rgba(255,153,51,0.2)] transition-colors"
+                />
+              )}
               <line
                 x1={x1}
                 y1={y1}
@@ -77,7 +118,7 @@ export default function HoroscopeWheel({
               <text
                 x={symX}
                 y={symY}
-                fill="#FFF3C4"
+                fill={isSelected ? '#FF9933' : '#FFF3C4'}
                 fontSize="20"
                 textAnchor="middle"
                 dominantBaseline="central"
@@ -88,7 +129,7 @@ export default function HoroscopeWheel({
               <text
                 x={lblX}
                 y={lblY}
-                fill="#E5C16C"
+                fill={isSelected ? '#FFFFFF' : '#E5C16C'}
                 fontSize="9.5"
                 fontWeight="700"
                 letterSpacing="1.2"
@@ -106,7 +147,7 @@ export default function HoroscopeWheel({
       {/* Inner 9-Graha Planetary Ring (Counter-Clockwise) */}
       <svg
         viewBox="0 0 600 600"
-        className="absolute inset-0 w-full h-full text-[#FFF3C4] animate-spin-reverse-slow"
+        className="pointer-events-none absolute inset-0 w-full h-full text-[#FFF3C4] animate-spin-reverse-slow"
         fill="none"
       >
         <circle cx="300" cy="300" r="194" stroke="currentColor" strokeWidth="1.3" strokeDasharray="4 6" strokeOpacity="0.65" />
