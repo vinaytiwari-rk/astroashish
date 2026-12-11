@@ -7,8 +7,8 @@ import { CONTACT, type SiteSettings } from '../data/astroData';
 
 const HERO_SLIDES = [
   {
-    tab: 'Vastu & Energy',
-    eyebrow: 'Ancient Wisdom & Balanced Living',
+    tab: 'Vastu',
+    eyebrow: 'Ancient Wisdom · Balanced Living',
     headlineEn: (
       <>
         Align Your <em className="italic text-[#FF9933]">Energy,</em>{' '}
@@ -16,11 +16,11 @@ const HERO_SLIDES = [
       </>
     ),
     description:
-      'exploring Jyotish, Prashna Kundali, Tarot, Reiki, Crystal Healing, Kodi, Dowsing, and Handmade Vastu Paintings with clarity and spiritual positivity.',
+      'Jyotish, Prashna, Tarot, Reiki, Crystal Healing, Dowsing & Handmade Vastu Art.',
     pillars: [
-      { label: 'LIVE Kundali & Prashna', color: 'text-[#FF9933]' },
+      { label: 'LIVE Kundali', color: 'text-[#FF9933]' },
       { label: 'Tarot & Kodi', color: 'text-[#5B9BFF]' },
-      { label: 'Reiki, Crystals & Vastu Art', color: 'text-[#2ED573]' },
+      { label: 'Reiki & Vastu Art', color: 'text-[#2ED573]' },
     ],
     title: 'Sunrise Art — New Beginnings',
     tag: 'Handmade Vastu Art · Positivity',
@@ -28,19 +28,19 @@ const HERO_SLIDES = [
     href: '#vastu-remedies',
   },
   {
-    tab: 'Jyotish & Kundali',
-    eyebrow: 'Vedic Jyotish · Accurate Predictions & Remedies',
+    tab: 'Jyotish',
+    eyebrow: 'Lahiri Jyotish · Practical Remedies',
     headlineEn: (
       <>
-        Decode Your <em className="italic text-[#FF9933]">Destiny,</em>{' '}
-        Walk With <em className="italic text-[#2ED573]">Clarity.</em>
+        Decode Your <em className="italic text-[#FF9933]">Destiny</em>{' '}
+        With <em className="italic text-[#2ED573]">Clarity.</em>
       </>
     ),
     description:
-      '1-on-1 LIVE Janam Kundali Reading, Marriage & Kundali Milan, Career Finance Guidance, and Vedic & Lo Shu Compatibility grounded in Lahiri Jyotish.',
+      '1-on-1 Janam Kundali, Marriage Milan, Career Guidance & Lo Shu Numerology.',
     pillars: [
-      { label: 'LIVE Kundali Reading', color: 'text-[#FF9933]' },
-      { label: 'Marriage & Career', color: 'text-[#5B9BFF]' },
+      { label: 'Kundali Reading', color: 'text-[#FF9933]' },
+      { label: 'Marriage Milan', color: 'text-[#5B9BFF]' },
       { label: 'Vedic & Lo Shu', color: 'text-[#2ED573]' },
     ],
     title: 'Sacred Yantra — Cosmic Alignment',
@@ -49,20 +49,20 @@ const HERO_SLIDES = [
     href: '#tools',
   },
   {
-    tab: 'Tarot & Prashna',
-    eyebrow: 'Intuitive Oracle · Tarot, Prashna & Kodi',
+    tab: 'Tarot',
+    eyebrow: 'Intuitive Oracle · Tarot & Kodi',
     headlineEn: (
       <>
-        Clear <em className="italic text-[#FF9933]">Answers</em> When{' '}
-        Decisions <em className="italic text-[#2ED573]">Matter.</em>
+        Clear <em className="italic text-[#FF9933]">Answers</em> For{' '}
+        Every <em className="italic text-[#2ED573]">Step.</em>
       </>
     ),
     description:
-      'No birth time needed — receive focused insight for love, relationships, business, and urgent questions through Tarot Card Reading, Prashna Kundali & Kodi.',
+      'No birth time needed — Tarot Card Reading, Prashna Kundali & Kodi guidance.',
     pillars: [
-      { label: 'Tarot Card Reading', color: 'text-[#FF9933]' },
+      { label: 'Tarot Reading', color: 'text-[#FF9933]' },
       { label: 'Prashna Kundali', color: 'text-[#5B9BFF]' },
-      { label: 'Kodi & Compatibility', color: 'text-[#2ED573]' },
+      { label: 'Kodi Divination', color: 'text-[#2ED573]' },
     ],
     title: 'Tarot, Prashna & Kodi Guidance',
     tag: 'Intuitive Readings · Clarity',
@@ -70,20 +70,20 @@ const HERO_SLIDES = [
     href: '#services',
   },
   {
-    tab: 'Reiki & Crystals',
-    eyebrow: 'Energy Healing · Aura, Dowsing & Sacred Art',
+    tab: 'Healing',
+    eyebrow: 'Aura · Dowsing · Sacred Art',
     headlineEn: (
       <>
         Purify Your <em className="italic text-[#FF9933]">Aura,</em>{' '}
-        Energize Your <em className="italic text-[#2ED573]">Home.</em>
+        Energize <em className="italic text-[#2ED573]">Home.</em>
       </>
     ),
     description:
-      'Balance chakras and living spaces with Reiki Energy Healing, Crystal Therapy, Aura Assessment & Dowsing, Tantra-Mantra-Ratna, and Custom Vastu Canvas Art.',
+      'Reiki Healing, Crystal Therapy, Aura Dowsing & Custom Vastu Canvas Art.',
     pillars: [
-      { label: 'Reiki & Crystal Healing', color: 'text-[#FF9933]' },
+      { label: 'Reiki & Crystals', color: 'text-[#FF9933]' },
       { label: 'Aura & Dowsing', color: 'text-[#5B9BFF]' },
-      { label: 'Tantra, Mantra & Ratna', color: 'text-[#2ED573]' },
+      { label: 'Tantra & Ratna', color: 'text-[#2ED573]' },
     ],
     title: 'Reiki, Chakra & Crystal Healing',
     tag: 'Energy Balance · Calm Living',
@@ -114,12 +114,12 @@ export default function HeroSection({
 
       {/* Giant Half-Visible Rotating Horoscope Wheel on Left Edge (580x580px) */}
       <div
-        className="pointer-events-none absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[2] opacity-85"
+        className="pointer-events-none absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[2] opacity-90"
         style={{
           maskImage:
-            'linear-gradient(90deg, transparent 40%, rgba(0,0,0,0.95) 54%, rgba(0,0,0,0.22) 86%, transparent 100%)',
+            'linear-gradient(90deg, transparent 38%, rgba(0,0,0,0.95) 52%, rgba(0,0,0,0.45) 88%, transparent 100%)',
           WebkitMaskImage:
-            'linear-gradient(90deg, transparent 40%, rgba(0,0,0,0.95) 54%, rgba(0,0,0,0.22) 86%, transparent 100%)',
+            'linear-gradient(90deg, transparent 38%, rgba(0,0,0,0.95) 52%, rgba(0,0,0,0.45) 88%, transparent 100%)',
         }}
       >
         <HoroscopeWheel className="w-[460px] h-[460px] sm:w-[580px] sm:h-[580px]" />
@@ -127,8 +127,8 @@ export default function HeroSection({
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 w-full flex-1 flex items-center">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
-          {/* LEFT COLUMN (Over Half-Wheel Sweep — Rotating Hero Carousel) */}
-          <div className="lg:col-span-6 space-y-6 lg:pl-28 xl:pl-32">
+          {/* LEFT COLUMN (Over Half-Wheel Sweep — Compact Rotating Hero Carousel) */}
+          <div className="lg:col-span-6 space-y-5 lg:pl-36 xl:pl-44">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`hero-text-${slideIdx}`}
@@ -136,29 +136,29 @@ export default function HeroSection({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.45 }}
-                className="space-y-5"
+                className="space-y-3.5 max-w-md"
               >
-                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-zinc-300">
+                <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.15em] uppercase text-zinc-300">
                   <span className="h-2 w-2 rounded-full bg-[#FF9933]" />
                   <span>{CONTACT.brand} · {currentSlide.eyebrow}</span>
                 </div>
 
-                <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.45rem] font-bold leading-[1.08] tracking-tight text-white">
+                <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.85rem] font-bold leading-[1.1] tracking-tight text-white">
                   {currentSlide.headlineEn}
                 </h1>
 
-                <p className="text-sm sm:text-base text-zinc-200 max-w-xl leading-relaxed">
+                <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
                   {slideIdx === 0 && siteSettings?.heroSubtitle ? (
                     siteSettings.heroSubtitle
                   ) : (
                     <>
-                      Guided by <strong className="text-white">{CONTACT.panditName}</strong> —{' '}
+                      By <strong className="text-white">{CONTACT.panditName}</strong> —{' '}
                       {currentSlide.description}
                     </>
                   )}
                 </p>
 
-                <div className="text-xs font-semibold tracking-wide text-zinc-300">
+                <div className="text-[11px] font-semibold tracking-wide text-zinc-300">
                   {currentSlide.pillars.map((pill, i) => (
                     <span key={pill.label}>
                       {i > 0 && ' · '}

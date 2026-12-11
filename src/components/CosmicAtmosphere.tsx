@@ -129,6 +129,64 @@ export default function CosmicAtmosphere() {
       ctx.fillStyle = 'rgba(253, 186, 116, 0.85)';
       ctx.fillText('☋ KETU', ketuX, ketuY);
 
+      // 6. Sacred Vedic Swastik & Om Motifs in Subtle Cosmic Background
+      const drawSacredSwastik = (cx: number, cy: number, size: number, alpha: number) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = `rgba(255, 179, 92, ${alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        const arm = size;
+        // Horizontal & vertical cross
+        ctx.beginPath();
+        ctx.moveTo(-arm, 0);
+        ctx.lineTo(arm, 0);
+        ctx.moveTo(0, -arm);
+        ctx.lineTo(0, arm);
+        // Four sacred clockwise bends
+        ctx.moveTo(0, -arm);
+        ctx.lineTo(arm * 0.75, -arm);
+        ctx.moveTo(arm, 0);
+        ctx.lineTo(arm, arm * 0.75);
+        ctx.moveTo(0, arm);
+        ctx.lineTo(-arm * 0.75, arm);
+        ctx.moveTo(-arm, 0);
+        ctx.lineTo(-arm, -arm * 0.75);
+        ctx.stroke();
+
+        // Four auspicious bindu dots
+        ctx.fillStyle = `rgba(253, 230, 138, ${alpha})`;
+        const d = arm * 0.45;
+        [
+          [-d, -d],
+          [d, -d],
+          [d, d],
+          [-d, d],
+        ].forEach(([dx, dy]) => {
+          ctx.beginPath();
+          ctx.arc(dx, dy, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      };
+
+      const pulseA = 0.14 + 0.06 * Math.sin(t * 1.1);
+      const pulseB = 0.14 + 0.06 * Math.cos(t * 0.9);
+      drawSacredSwastik(w * 0.24, h * 0.34, 18, pulseA);
+      drawSacredSwastik(w * 0.88, h * 0.24, 20, pulseB);
+      drawSacredSwastik(w * 0.16, h * 0.84, 17, pulseB);
+
+      ctx.save();
+      ctx.font = '700 34px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = `rgba(255, 153, 51, ${pulseA.toFixed(2)})`;
+      ctx.fillText('ॐ', w * 0.78, h * 0.14);
+      ctx.fillStyle = `rgba(253, 230, 138, ${pulseB.toFixed(2)})`;
+      ctx.fillText('ॐ', w * 0.48, h * 0.86);
+      ctx.fillText('ॐ', w * 0.92, h * 0.68);
+      ctx.restore();
+
       animId = requestAnimationFrame(draw);
     };
 
