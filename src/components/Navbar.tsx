@@ -70,10 +70,14 @@ export default function Navbar({
   cartCount = 0,
   onOpenCart,
   marqueeText,
+  lang = 'en',
+  onToggleLang,
 }: {
   cartCount?: number;
   onOpenCart?: () => void;
   marqueeText?: string;
+  lang?: 'en' | 'hi';
+  onToggleLang?: () => void;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -147,8 +151,18 @@ export default function Navbar({
           ))}
         </div>
 
-        {/* Right Bag + Solid Saffron CTA */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Right Bag + Language + Solid Saffron CTA */}
+        <div className="hidden md:flex items-center gap-2.5">
+          {onToggleLang && (
+            <button
+              type="button"
+              onClick={onToggleLang}
+              className="px-2.5 py-1.5 rounded-lg bg-[#1A110C] text-[#FDE68A] hover:border-[#FF9933] border border-[#2E2019] text-xs font-bold cursor-pointer"
+              title="Switch Language (English / हिंदी)"
+            >
+              {lang === 'en' ? 'हिंदी' : 'EN'}
+            </button>
+          )}
           {onOpenCart && (
             <button
               type="button"

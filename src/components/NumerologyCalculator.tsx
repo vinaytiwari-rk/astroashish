@@ -8,6 +8,7 @@ import {
   HeartHandshake,
   Layers,
   Compass,
+  Printer,
 } from 'lucide-react';
 import { buildWhatsAppUrl } from '../data/astroData';
 
@@ -231,6 +232,34 @@ export default function NumerologyCalculator() {
     return { rA, rB, totalGuna, bhakootScore, verdict };
   }, [partnerARashi, partnerBRashi]);
 
+  const handlePrintReport = (title: string, rows: [string, string][]) => {
+    const win = window.open('', '_blank', 'width=760,height=860');
+    if (!win) return;
+    const rowsHtml = rows
+      .map(
+        ([k, v]) =>
+          `<tr><td style="padding:10px 14px;border-bottom:1px solid #e5d5bc;font-weight:700;color:#2c160c;width:38%;">${k}</td><td style="padding:10px 14px;border-bottom:1px solid #e5d5bc;color:#3f2a1d;">${v}</td></tr>`
+      )
+      .join('');
+    win.document.write(`<!doctype html><html><head><title>${title} - Astro AV Service</title></head>
+      <body style="font-family:Georgia,serif;background:#faf6ee;color:#1f120a;padding:36px;">
+        <div style="max-width:660px;margin:0 auto;background:#fff;border:2px solid #c89b3c;border-radius:16px;padding:32px;">
+          <div style="text-align:center;border-bottom:2px solid #f4e3b2;padding-bottom:16px;margin-bottom:20px;">
+            <div style="font-size:28px;color:#b45309;">ॐ</div>
+            <h1 style="margin:6px 0 2px;font-size:24px;color:#2c160c;">Astro AV Service</h1>
+            <div style="font-size:12px;color:#7c5306;letter-spacing:1px;">Pt. Ashish Bhardwaj • +91 99588 62033 • @astroav3</div>
+          </div>
+          <h2 style="font-size:18px;color:#090605;margin-bottom:14px;">${title}</h2>
+          <table style="width:100%;border-collapse:collapse;font-family:sans-serif;font-size:13px;">${rowsHtml}</table>
+          <p style="margin-top:24px;font-size:11px;color:#64748b;text-align:center;">
+            Generated at panditashish.vercel.app • For complete LIVE Kundali & personalized remedies, WhatsApp +91 99588 62033.
+          </p>
+        </div>
+        <script>window.onload = () => { window.print(); };</script>
+      </body></html>`);
+    win.document.close();
+  };
+
   const whatsappSummary = result
     ? `Namaste Pt. Ashish Bhardwaj! I checked my Numerology on Astro AV Service.\nName: ${
         name || 'Not entered'
@@ -433,17 +462,38 @@ export default function NumerologyCalculator() {
                   })}
                 </svg>
 
-                <a
-                  href={buildWhatsAppUrl(
-                    `Namaste Pt. Ashish Bhardwaj! I generated my Janam Kundali on Astro AV Service:\nName: ${kName}\nDOB: ${kDob}\nTime: ${kTime}\nPlace: ${kPlace}\nLagna: ${kundaliChart.lagna.name}\nMoon Rashi: ${kundaliChart.moon.name}\nNakshatra: ${kundaliChart.nakshatra}\nPlease share a complete LIVE Kundali Reading.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-xl bg-[#FF9933] hover:bg-[#FFB35C] text-[#090605] text-sm font-bold shadow-md transition-all"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  Get Complete LIVE Kundali Reading by Pt. Ashish Bhardwaj
-                </a>
+                <div className="flex flex-col sm:flex-row gap-3 w-full">
+                  <a
+                    href={buildWhatsAppUrl(
+                      `Namaste Pt. Ashish Bhardwaj! I generated my Janam Kundali on Astro AV Service:\nName: ${kName}\nDOB: ${kDob}\nTime: ${kTime}\nPlace: ${kPlace}\nLagna: ${kundaliChart.lagna.name}\nMoon Rashi: ${kundaliChart.moon.name}\nNakshatra: ${kundaliChart.nakshatra}\nPlease share a complete LIVE Kundali Reading.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#FF9933] hover:bg-[#FFB35C] text-[#090605] text-sm font-bold shadow-md transition-all"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Get Complete LIVE Kundali Reading
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handlePrintReport(`Janam Kundali Report — ${kName || 'Native'}`, [
+                        ['Full Name', kName || 'Native'],
+                        ['Birth Date & Time', `${kDob} at ${kTime}`],
+                        ['Birth Place', kPlace],
+                        ['Lagna (Ascendant)', kundaliChart.lagna.name],
+                        ['Chandra (Moon) Rashi', kundaliChart.moon.name],
+                        ['Surya (Sun) Rashi', kundaliChart.sun.name],
+                        ['Janma Nakshatra', `${kundaliChart.nakshatra} (Pada ${kundaliChart.pada})`],
+                        ['Birth Dasha Lord', `${kundaliChart.dashaLord} Mahadasha`],
+                      ])
+                    }
+                    className="inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#1F140E] border border-[#FF9933]/40 text-[#FDE68A] text-sm font-bold hover:bg-[#2E2019] cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4" />
+                    Download PDF
+                  </button>
+                </div>
               </div>
             </motion.div>
           )}

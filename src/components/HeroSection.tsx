@@ -29,7 +29,13 @@ const HERO_SLIDES = [
   },
 ];
 
-export default function HeroSection({ siteSettings }: { siteSettings?: SiteSettings }) {
+export default function HeroSection({
+  siteSettings,
+  lang = 'en',
+}: {
+  siteSettings?: SiteSettings;
+  lang?: 'en' | 'hi';
+}) {
   const [slideIdx, setSlideIdx] = useState(0);
 
   useEffect(() => {
@@ -73,10 +79,17 @@ export default function HeroSection({ siteSettings }: { siteSettings?: SiteSetti
             </div>
 
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.55rem] font-bold leading-[1.08] tracking-tight text-white">
-              Align Your{' '}
-              <em className="italic text-[#FF9933]">Energy,</em>{' '}
-              Balance Your{' '}
-              <em className="italic text-[#2ED573]">Space.</em>
+              {lang === 'hi' ? (
+                <>
+                  अपनी <em className="italic text-[#FF9933]">ऊर्जा</em> संरेखित करें,{' '}
+                  अपना <em className="italic text-[#2ED573]">स्थान</em> संतुलित करें।
+                </>
+              ) : (
+                <>
+                  Align Your <em className="italic text-[#FF9933]">Energy,</em>{' '}
+                  Balance Your <em className="italic text-[#2ED573]">Space.</em>
+                </>
+              )}
             </h1>
 
             <p className="text-sm sm:text-base text-zinc-200 max-w-xl leading-relaxed">

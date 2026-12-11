@@ -32,7 +32,7 @@ import {
   type ServiceItem,
   type SiteSettings,
 } from '../data/astroData';
-import type { TestimonialItem, GalleryPhoto, SocialPostItem } from '../hooks/useSiteData';
+import type { TestimonialItem, GalleryPhoto, SocialPostItem, EnquiryItem } from '../hooks/useSiteData';
 
 type AdminTab =
   | 'paintings'
@@ -41,6 +41,7 @@ type AdminTab =
   | 'testimonials'
   | 'gallery'
   | 'social'
+  | 'enquiries'
   | 'controls'
   | 'security';
 
@@ -135,6 +136,9 @@ export default function AdminDashboard({
   const [gCaption, setGCaption] = useState('');
   const [gCategory, setGCategory] = useState('Studio & Events');
 
+  // Enquiries Inbox State
+  const [enquiries, setEnquiries] = useState<EnquiryItem[]>([]);
+
   // Social Feed Form State
   const [smPlatform, setSmPlatform] = useState<'youtube' | 'instagram'>('youtube');
   const [smTitle, setSmTitle] = useState('');
@@ -162,6 +166,32 @@ export default function AdminDashboard({
     });
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  const loadEnquiries = async () => {
+    if (!supabase) return;
+    const { data } = await supabase
+      .from('enquiries')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (data) {
+      setEnquiries(
+        data.map((r) => ({
+          id: r.id,
+          type: r.type,
+          name: r.name,
+          topic: r.topic || '',
+          details: r.details || {},
+          imageUrl: r.image_url || '',
+          status: r.status || 'New',
+          createdAt: r.created_at,
+        }))
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (userEmail) loadEnquiries();
+  }, [userEmail]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -622,6 +652,7 @@ export default function AdminDashboard({
                     ['services', `Services (${services.length})`],
                     ['gallery', `Gallery (${galleryPhotos.length})`],
                     ['social', `YouTube & IG (${socialPosts.length})`],
+                    ['enquiries', `Enquiries (${enquiries.length})`],
                     ['testimonials', `Reviews (${testimonials.length})`],
                     ['controls', 'Website Controls'],
                     ['security', 'Account & Security'],
@@ -1368,6 +1399,104 @@ export default function AdminDashboard({
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* TAB: ENQUIRIES & ORDERS INBOX */}
+            {tab === 'enquiries' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
+                    Consultation Bookings &amp; Custom Room Enquiries
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={loadEnquiries}
+                    className="px-3 py-1.5 rounded-lg bg-[#1F140E] border border-[#2E2019] text-xs font-bold text-[#FDE68A] cursor-pointer"
+                  >
+                    Refresh Inbox
+                  </button>
+                </div>
+
+                {enquiries.length === 0 ? (
+                  <div className="rounded-2xl bg-[#140D09] border border-[#2E2019] p-8 text-center text-sm text-zinc-400">
+                    No enquiries yet. Bookings and Custom Room uploads submitted on the site
+                    will appear here automatically.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {enquiries.map((enq) => (
+                      <div
+                        key={enq.id}
+                        className="bg-[#140D09] border border-[#2E2019] rounded-2xl p-5 flex flex-col sm:flex-row gap-4 justify-between"
+                      >
+                        <div className="space-y-1.5 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FF9933]/15 text-[#FF9933]">
+                              {enq.type === 'custom_room' ? 'Custom Room Art' : 'Consultation'}
+                            </span>
+                            <span className="font-bold text-sm text-white">{enq.name}</span>
+                            <span className="text-xs text-zinc-400">
+                              • {new Date(enq.createdAt).toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                          <div className="text-xs font-semibold text-[#FDE68A]">
+                            Topic: {enq.topic}
+                          </div>
+                          <div className="text-xs text-zinc-300 flex flex-wrap gap-x-4 gap-y-1">
+                            {Object.entries(enq.details || {}).map(([k, v]) =>
+                              v ? (
+                                <span key={k}>
+                                  <strong className="text-zinc-400">{k}:</strong> {String(v)}
+                                </span>
+                              ) : null
+                            )}
+                          </div>
+                          {enq.imageUrl && (
+                            <a
+                              href={enq.imageUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-block text-xs text-[#2ED573] underline pt-1"
+                            >
+                              View Uploaded Room Photo ↗
+                            </a>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0 self-start">
+                          <select
+                            value={enq.status}
+                            onChange={async (e) => {
+                              if (!supabase) return;
+                              await supabase
+                                .from('enquiries')
+                                .update({ status: e.target.value })
+                                .eq('id', enq.id);
+                              loadEnquiries();
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-[#090605] border border-[#2E2019] text-xs font-bold text-[#FDE68A]"
+                          >
+                            <option>New</option>
+                            <option>Scheduled</option>
+                            <option>Completed</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!supabase) return;
+                              await supabase.from('enquiries').delete().eq('id', enq.id);
+                              loadEnquiries();
+                            }}
+                            className="p-2 rounded-lg bg-red-950/60 text-red-300 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import CosmicAtmosphere from './components/CosmicAtmosphere';
 import HeroSection from './components/HeroSection';
+import PanchangWidget from './components/PanchangWidget';
 import SacredMarquee from './components/SacredMarquee';
 import QuickCategoryStrip from './components/QuickCategoryStrip';
 import SacredDeitiesSection from './components/SacredDeitiesSection';
@@ -13,8 +14,9 @@ import GalleryAndSocialFeedSection from './components/GalleryAndSocialFeedSectio
 import KnowledgeAndProcessSection from './components/KnowledgeAndProcessSection';
 import NumerologyCalculator from './components/NumerologyCalculator';
 import BookingAndFooter from './components/BookingAndFooter';
-import AdminDashboard from './components/AdminDashboard';
 import { useSiteData } from './hooks/useSiteData';
+
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 
 const VASTU_MARQUEE_ITEMS = [
   'Sunrise Art — New Beginnings & Positivity',
@@ -29,6 +31,7 @@ const VASTU_MARQUEE_ITEMS = [
 export function App() {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [lang, setLang] = useState<'en' | 'hi'>('en');
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.pathname === '/admin' || window.location.hash === '#admin'
   );
@@ -60,20 +63,28 @@ export function App() {
 
   if (isAdminRoute) {
     return (
-      <AdminDashboard
-        paintings={paintings}
-        storeProducts={storeProducts}
-        services={services}
-        testimonials={testimonials}
-        galleryPhotos={galleryPhotos}
-        socialPosts={socialPosts}
-        siteSettings={siteSettings}
-        onRefresh={refresh}
-        onExit={() => {
-          window.history.pushState({}, '', '/');
-          setIsAdminRoute(false);
-        }}
-      />
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#090605] text-[#FDE68A] flex items-center justify-center font-serif text-xl">
+            Loading Admin Studio...
+          </div>
+        }
+      >
+        <AdminDashboard
+          paintings={paintings}
+          storeProducts={storeProducts}
+          services={services}
+          testimonials={testimonials}
+          galleryPhotos={galleryPhotos}
+          socialPosts={socialPosts}
+          siteSettings={siteSettings}
+          onRefresh={refresh}
+          onExit={() => {
+            window.history.pushState({}, '', '/');
+            setIsAdminRoute(false);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -92,9 +103,12 @@ export function App() {
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         marqueeText={siteSettings.marqueeText}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
       />
       <main className="relative z-10 flex-1">
-        <HeroSection siteSettings={siteSettings} />
+        <HeroSection siteSettings={siteSettings} lang={lang} />
+        <PanchangWidget />
         <SacredMarquee />
         {siteSettings.showQuickStrip && <QuickCategoryStrip />}
         {siteSettings.showDeities && <SacredDeitiesSection />}

@@ -81,6 +81,18 @@ create table if not exists public.social_posts (
   created_at timestamptz default now()
 );
 
+create table if not exists public.enquiries (
+  id uuid primary key default gen_random_uuid(),
+  type text not null default 'consultation',
+  name text not null,
+  phone text default '',
+  topic text default '',
+  details jsonb not null default '{}'::jsonb,
+  image_url text default '',
+  status text default 'New',
+  created_at timestamptz default now()
+);
+
 alter table public.paintings add column if not exists is_visible boolean default true;
 alter table public.store_products add column if not exists is_visible boolean default true;
 alter table public.services add column if not exists is_visible boolean default true;
@@ -92,6 +104,7 @@ alter table public.testimonials enable row level security;
 alter table public.site_settings enable row level security;
 alter table public.gallery_photos enable row level security;
 alter table public.social_posts enable row level security;
+alter table public.enquiries enable row level security;
 
 drop policy if exists "Public read paintings" on public.paintings;
 drop policy if exists "Public read store_products" on public.store_products;
@@ -108,6 +121,8 @@ drop policy if exists "Admin write testimonials" on public.testimonials;
 drop policy if exists "Admin write site_settings" on public.site_settings;
 drop policy if exists "Admin write gallery_photos" on public.gallery_photos;
 drop policy if exists "Admin write social_posts" on public.social_posts;
+drop policy if exists "Public insert enquiries" on public.enquiries;
+drop policy if exists "Admin manage enquiries" on public.enquiries;
 
 create policy "Public read paintings" on public.paintings for select using (true);
 create policy "Public read store_products" on public.store_products for select using (true);
@@ -124,6 +139,8 @@ create policy "Admin write testimonials" on public.testimonials for all to authe
 create policy "Admin write site_settings" on public.site_settings for all to authenticated using (true) with check (true);
 create policy "Admin write gallery_photos" on public.gallery_photos for all to authenticated using (true) with check (true);
 create policy "Admin write social_posts" on public.social_posts for all to authenticated using (true) with check (true);
+create policy "Public insert enquiries" on public.enquiries for insert to anon, authenticated with check (true);
+create policy "Admin manage enquiries" on public.enquiries for all to authenticated using (true) with check (true);
 
 insert into storage.buckets (id, name, public)
 values ('astro-media', 'astro-media', true)

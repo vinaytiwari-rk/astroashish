@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MessageCircle, Phone, Send, Sparkles, ShieldCheck, Lock, Globe, Award, X } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon } from './SocialIcons';
 import { CONTACT, POLICY_DOCS, buildWhatsAppUrl } from '../data/astroData';
+import { supabase } from '../lib/supabase';
 
 const TOPICS = [
   'Live Kundali Reading',
@@ -24,15 +25,30 @@ export default function BookingAndFooter() {
   const [birthTime, setBirthTime] = useState('');
   const [birthPlace, setBirthPlace] = useState('');
   const [topic, setTopic] = useState(TOPICS[0]);
+  const [slotDate, setSlotDate] = useState('');
+  const [slotTime, setSlotTime] = useState('Morning (10 AM – 1 PM)');
   const [question, setQuestion] = useState('');
   const [activePolicy, setActivePolicy] = useState<string | null>(null);
 
-  const handleBook = (e: React.FormEvent) => {
+  const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
+    try {
+      if (supabase) {
+        await supabase.from('enquiries').insert({
+          type: 'consultation',
+          name: fullName || 'Guest',
+          topic,
+          details: { dob, birthTime, birthPlace, slotDate, slotTime, question },
+        });
+      }
+    } catch {
+      // Proceed to WhatsApp
+    }
     const lines = [
       `Namaste Pt. Ashish Bhardwaj (${CONTACT.brand})!`,
       `I want to book a consultation for: *${topic}*`,
       `Name: ${fullName || 'Not provided'}`,
+      slotDate ? `Preferred Slot: ${slotDate} (${slotTime})` : `Preferred Slot: ${slotTime}`,
       dob ? `Date of Birth: ${dob}` : '',
       birthTime ? `Birth Time: ${birthTime}` : '',
       birthPlace ? `Birth Place: ${birthPlace}` : '',
@@ -135,6 +151,33 @@ export default function BookingAndFooter() {
                   placeholder="e.g. New Delhi, India"
                   className="w-full px-4 py-3 rounded-xl bg-[#090605]/90 border border-[#FFB35C]/35 text-white placeholder:text-slate-300/70 focus:outline-none focus:border-[#FFB35C]"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#FDE68A] mb-2">
+                  Preferred Appointment Date
+                </label>
+                <input
+                  type="date"
+                  value={slotDate}
+                  onChange={(e) => setSlotDate(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-[#090605]/90 border border-[#FFB35C]/35 text-white focus:outline-none focus:border-[#FFB35C]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#FDE68A] mb-2">
+                  Preferred Time Slot
+                </label>
+                <select
+                  value={slotTime}
+                  onChange={(e) => setSlotTime(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-[#090605]/90 border border-[#FFB35C]/35 text-white focus:outline-none focus:border-[#FFB35C]"
+                >
+                  <option className="bg-[#0B1528]">Morning (10 AM – 1 PM)</option>
+                  <option className="bg-[#0B1528]">Afternoon (2 PM – 5 PM)</option>
+                  <option className="bg-[#0B1528]">Evening (6 PM – 9 PM)</option>
+                </select>
               </div>
 
               <div className="sm:col-span-2">

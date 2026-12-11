@@ -14,6 +14,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { VASTU_REMEDIES, CONTACT, buildWhatsAppUrl, type RemedyProduct } from '../data/astroData';
+import { supabase, uploadAstroImage } from '../lib/supabase';
 
 export default function VastuRemediesSection({
   paintings = VASTU_REMEDIES,
@@ -26,7 +27,8 @@ export default function VastuRemediesSection({
 }) {
   const [selectedProduct, setSelectedProduct] = useState<RemedyProduct | null>(null);
 
-  // Custom Room Vastu Painting Studio state
+  // Custom Room Vastu Painting Studio + Live Wall Previewer state
+  const [roomPhotoFile, setRoomPhotoFile] = useState<File | null>(null);
   const [roomPhotoPreview, setRoomPhotoPreview] = useState<string | null>(null);
   const [roomPhotoName, setRoomPhotoName] = useState<string>('');
   const [wallWidth, setWallWidth] = useState('8 ft');
@@ -34,10 +36,24 @@ export default function VastuRemediesSection({
   const [wallDirection, setWallDirection] = useState('East (Purva)');
   const [artTheme, setArtTheme] = useState('Sunrise Art (New Beginnings)');
   const [roomNotes, setRoomNotes] = useState('');
+  const [overlaySize, setOverlaySize] = useState(38);
+  const [overlayX, setOverlayX] = useState(50);
+  const [overlayY, setOverlayY] = useState(42);
+  const [submittingRoom, setSubmittingRoom] = useState(false);
+
+  const previewPaintingImg =
+    artTheme.includes('Yantra')
+      ? '/images/vastu-yantra-art.jpg'
+      : artTheme.includes('Horses')
+        ? '/images/vastu-seven-horses.jpg'
+        : artTheme.includes('Waterfall')
+          ? '/images/vastu-waterfall-wealth.jpg'
+          : '/images/vastu-sunrise-art.jpg';
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setRoomPhotoFile(file);
     setRoomPhotoName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
@@ -48,15 +64,40 @@ export default function VastuRemediesSection({
     reader.readAsDataURL(file);
   };
 
-  const handleCustomRoomSubmit = (e: React.FormEvent) => {
+  const handleCustomRoomSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmittingRoom(true);
+    let uploadedUrl = '';
+    try {
+      if (supabase) {
+        if (roomPhotoFile) {
+          uploadedUrl = await uploadAstroImage(roomPhotoFile, 'room-enquiries').catch(() => '');
+        }
+        await supabase.from('enquiries').insert({
+          type: 'custom_room',
+          name: 'Custom Room Art Client',
+          topic: artTheme,
+          image_url: uploadedUrl,
+          details: { wallWidth, wallHeight, wallDirection, roomNotes, roomPhotoName },
+        });
+      }
+    } catch {
+      // Proceed to WhatsApp even if offline
+    } finally {
+      setSubmittingRoom(false);
+    }
+
     const msg = [
       `Namaste Pt. Ashish Bhardwaj (${CONTACT.brand})!`,
       `I want a *Custom Room Vastu Painting* experience:`,
       `• Preferred Art: ${artTheme}`,
       `• Wall Dimensions: ${wallWidth} × ${wallHeight}`,
       `• Wall Direction: ${wallDirection}`,
-      roomPhotoName ? `• Room Photo Selected: ${roomPhotoName} (I will attach it here in chat)` : '',
+      uploadedUrl
+        ? `• Room Photo URL: ${uploadedUrl}`
+        : roomPhotoName
+          ? `• Room Photo Selected: ${roomPhotoName} (I will attach it here in chat)`
+          : '',
       roomNotes ? `• Room / Energy Notes: ${roomNotes}` : '',
     ]
       .filter(Boolean)
@@ -194,39 +235,93 @@ export default function VastuRemediesSection({
                 Kundali.
               </p>
 
-              {/* Live Room Photo Uploader Preview */}
-              <label className="block cursor-pointer">
-                <div className="rounded-2xl border-2 border-dashed border-[#FFB35C]/60 bg-black/25 hover:bg-black/35 transition-colors p-5 text-center">
+              {/* Interactive Live Wall Painting Previewer */}
+              <div className="space-y-3">
+                <div className="relative rounded-2xl border-2 border-dashed border-[#FFB35C]/60 bg-black/30 overflow-hidden h-56 flex items-center justify-center">
                   {roomPhotoPreview ? (
-                    <div className="space-y-3">
-                      <img
-                        src={roomPhotoPreview}
-                        alt="Uploaded room wall preview"
-                        className="w-full h-44 object-cover rounded-xl border border-[#FFB35C]/40"
-                      />
-                      <p className="text-xs font-semibold text-[#FDE68A]">
-                        Selected: {roomPhotoName} (Click to change photo)
-                      </p>
-                    </div>
+                    <img
+                      src={roomPhotoPreview}
+                      alt="Uploaded room wall preview"
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
-                    <div className="py-6 space-y-2">
-                      <Upload className="w-8 h-8 text-[#FFB35C] mx-auto" />
-                      <div className="text-sm font-bold text-[#FFF3C4]">
-                        Upload Your Room / Wall Photo
-                      </div>
-                      <div className="text-xs text-white/70">
-                        Preview your wall right here, then attach it on WhatsApp
-                      </div>
+                    <div className="w-full h-full bg-gradient-to-b from-[#2A211B] to-[#1A130F] flex items-end justify-center pb-3">
+                      <span className="text-[11px] text-zinc-400">
+                        Sample Wall Preview (Upload your room photo below)
+                      </span>
                     </div>
                   )}
+
+                  <div
+                    style={{
+                      width: `${overlaySize}%`,
+                      left: `${overlayX}%`,
+                      top: `${overlayY}%`,
+                      transform: 'translate(-50%, -50%)',
+                    }}
+                    className="absolute shadow-[0_14px_30px_rgba(0,0,0,0.75)] border-[4px] border-[#D4A24C] rounded-sm overflow-hidden pointer-events-none"
+                  >
+                    <img
+                      src={previewPaintingImg}
+                      alt="Painting Overlay"
+                      className="w-full h-auto object-cover"
+                    />
+                  </div>
                 </div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-              </label>
+
+                <div className="grid grid-cols-3 gap-2 text-[10px] text-zinc-300 bg-[#090605]/70 p-2.5 rounded-xl border border-[#2E2019]">
+                  <label className="space-y-1">
+                    <span>Size ({overlaySize}%)</span>
+                    <input
+                      type="range"
+                      min={20}
+                      max={65}
+                      value={overlaySize}
+                      onChange={(e) => setOverlaySize(Number(e.target.value))}
+                      className="w-full accent-[#FF9933]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span>Left / Right</span>
+                    <input
+                      type="range"
+                      min={20}
+                      max={80}
+                      value={overlayX}
+                      onChange={(e) => setOverlayX(Number(e.target.value))}
+                      className="w-full accent-[#FF9933]"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span>Up / Down</span>
+                    <input
+                      type="range"
+                      min={22}
+                      max={75}
+                      value={overlayY}
+                      onChange={(e) => setOverlayY(Number(e.target.value))}
+                      className="w-full accent-[#FF9933]"
+                    />
+                  </label>
+                </div>
+
+                <label className="block cursor-pointer">
+                  <div className="rounded-xl border border-[#FF9933]/50 bg-[#090605] hover:bg-[#1F140E] transition-colors py-2.5 px-4 text-center flex items-center justify-center gap-2 text-xs font-bold text-[#FFF3C4]">
+                    <Upload className="w-4 h-4 text-[#FF9933]" />
+                    <span>
+                      {roomPhotoName
+                        ? `Change Room Photo (${roomPhotoName})`
+                        : 'Upload Your Room / Wall Photo'}
+                    </span>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
 
             <form
@@ -318,10 +413,13 @@ export default function VastuRemediesSection({
               <div className="sm:col-span-2 pt-1">
                 <button
                   type="submit"
+                  disabled={submittingRoom}
                   className="w-full inline-flex items-center justify-center gap-2 py-4 px-6 rounded-xl bg-gradient-to-r from-[#FF9933] via-[#FFB35C] to-[#FF9933] text-[#1A050A] font-bold text-sm sm:text-base shadow-xl hover:brightness-105 transition-all cursor-pointer"
                 >
                   <MessageCircle className="w-5 h-5" />
-                  Send Room Specs &amp; Photo on WhatsApp
+                  {submittingRoom
+                    ? 'Saving & Opening WhatsApp...'
+                    : 'Save & Send Room Specs on WhatsApp'}
                 </button>
               </div>
             </form>

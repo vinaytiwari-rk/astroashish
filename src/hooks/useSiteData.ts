@@ -36,6 +36,17 @@ export interface SocialPostItem {
   isVisible?: boolean;
 }
 
+export interface EnquiryItem {
+  id: string;
+  type: string;
+  name: string;
+  topic: string;
+  details: Record<string, string>;
+  imageUrl?: string;
+  status: string;
+  createdAt: string;
+}
+
 const DEFAULT_GALLERY: GalleryPhoto[] = [
   {
     id: 'default-g-1',
