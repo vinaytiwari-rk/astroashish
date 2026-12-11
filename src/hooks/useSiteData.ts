@@ -5,10 +5,12 @@ import {
   STORE_PRODUCTS,
   SERVICES,
   TESTIMONIALS,
+  KNOWLEDGE_ARTICLES,
   DEFAULT_SITE_SETTINGS,
   type RemedyProduct,
   type StoreItem,
   type ServiceItem,
+  type KnowledgeArticle,
   type SiteSettings,
 } from '../data/astroData';
 
@@ -78,6 +80,7 @@ export function useSiteData() {
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(TESTIMONIALS);
   const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>(DEFAULT_GALLERY);
   const [socialPosts, setSocialPosts] = useState<SocialPostItem[]>([]);
+  const [articles, setArticles] = useState<KnowledgeArticle[]>(KNOWLEDGE_ARTICLES);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [loading, setLoading] = useState(false);
 
@@ -85,13 +88,14 @@ export function useSiteData() {
     if (!supabase) return;
     setLoading(true);
     try {
-      const [pRes, spRes, sRes, tRes, gRes, smRes, cfgRes] = await Promise.all([
+      const [pRes, spRes, sRes, tRes, gRes, smRes, artRes, cfgRes] = await Promise.all([
         supabase.from('paintings').select('*').order('created_at', { ascending: false }),
         supabase.from('store_products').select('*').order('created_at', { ascending: false }),
         supabase.from('services').select('*').order('created_at', { ascending: true }),
         supabase.from('testimonials').select('*').order('created_at', { ascending: false }),
         supabase.from('gallery_photos').select('*').order('created_at', { ascending: false }),
         supabase.from('social_posts').select('*').order('created_at', { ascending: false }),
+        supabase.from('articles').select('*').order('created_at', { ascending: false }),
         supabase.from('site_settings').select('settings').eq('id', 'main').maybeSingle(),
       ]);
 
@@ -194,6 +198,22 @@ export function useSiteData() {
         );
       }
 
+      if (artRes.data && artRes.data.length > 0) {
+        setArticles(
+          artRes.data.map((r) => ({
+            id: r.id,
+            category: r.category || 'Jyotish',
+            title: r.title,
+            readTime: r.read_time || '4 min read',
+            image: r.image || '',
+            summary: r.summary || '',
+            content: Array.isArray(r.content) ? r.content : [],
+            links: Array.isArray(r.links) ? r.links : [],
+            isVisible: r.is_visible !== false,
+          }))
+        );
+      }
+
       if (cfgRes.data && cfgRes.data.settings) {
         setSiteSettings({ ...DEFAULT_SITE_SETTINGS, ...cfgRes.data.settings });
       }
@@ -215,6 +235,7 @@ export function useSiteData() {
     testimonials,
     galleryPhotos,
     socialPosts,
+    articles,
     siteSettings,
     loading,
     refresh,

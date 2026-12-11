@@ -43,6 +43,7 @@ export function App() {
     testimonials,
     galleryPhotos,
     socialPosts,
+    articles,
     siteSettings,
     refresh,
   } = useSiteData();
@@ -77,6 +78,7 @@ export function App() {
           testimonials={testimonials}
           galleryPhotos={galleryPhotos}
           socialPosts={socialPosts}
+          articles={articles}
           siteSettings={siteSettings}
           onRefresh={refresh}
           onExit={() => {
@@ -93,6 +95,7 @@ export function App() {
   const visibleServices = services.filter((s) => s.isVisible !== false);
   const visibleGallery = galleryPhotos.filter((g) => g.isVisible !== false);
   const visibleSocial = socialPosts.filter((sp) => sp.isVisible !== false);
+  const visibleArticles = articles.filter((a) => a.isVisible !== false);
   const cartCount = cart.reduce((sum, entry) => sum + entry.qty, 0);
 
   return (
@@ -151,7 +154,7 @@ export function App() {
             instagramFeedUrl={siteSettings.instagramFeedUrl}
           />
         )}
-        {siteSettings.showKnowledge && <KnowledgeAndProcessSection />}
+        {siteSettings.showKnowledge && <KnowledgeAndProcessSection articles={visibleArticles} />}
         {siteSettings.showTools && <NumerologyCalculator />}
         {siteSettings.showBooking && <BookingAndFooter />}
       </main>

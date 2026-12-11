@@ -93,6 +93,19 @@ create table if not exists public.enquiries (
   created_at timestamptz default now()
 );
 
+create table if not exists public.articles (
+  id text primary key,
+  title text not null,
+  category text default 'Jyotish',
+  read_time text default '4 min read',
+  image text default '',
+  summary text default '',
+  content text[] default '{}',
+  links jsonb default '[]'::jsonb,
+  is_visible boolean default true,
+  created_at timestamptz default now()
+);
+
 alter table public.paintings add column if not exists is_visible boolean default true;
 alter table public.store_products add column if not exists is_visible boolean default true;
 alter table public.services add column if not exists is_visible boolean default true;
@@ -105,6 +118,7 @@ alter table public.site_settings enable row level security;
 alter table public.gallery_photos enable row level security;
 alter table public.social_posts enable row level security;
 alter table public.enquiries enable row level security;
+alter table public.articles enable row level security;
 
 drop policy if exists "Public read paintings" on public.paintings;
 drop policy if exists "Public read store_products" on public.store_products;
@@ -123,6 +137,8 @@ drop policy if exists "Admin write gallery_photos" on public.gallery_photos;
 drop policy if exists "Admin write social_posts" on public.social_posts;
 drop policy if exists "Public insert enquiries" on public.enquiries;
 drop policy if exists "Admin manage enquiries" on public.enquiries;
+drop policy if exists "Public read articles" on public.articles;
+drop policy if exists "Admin write articles" on public.articles;
 
 create policy "Public read paintings" on public.paintings for select using (true);
 create policy "Public read store_products" on public.store_products for select using (true);
@@ -141,6 +157,8 @@ create policy "Admin write gallery_photos" on public.gallery_photos for all to a
 create policy "Admin write social_posts" on public.social_posts for all to authenticated using (true) with check (true);
 create policy "Public insert enquiries" on public.enquiries for insert to anon, authenticated with check (true);
 create policy "Admin manage enquiries" on public.enquiries for all to authenticated using (true) with check (true);
+create policy "Public read articles" on public.articles for select using (true);
+create policy "Admin write articles" on public.articles for all to authenticated using (true) with check (true);
 
 insert into storage.buckets (id, name, public)
 values ('astro-media', 'astro-media', true)

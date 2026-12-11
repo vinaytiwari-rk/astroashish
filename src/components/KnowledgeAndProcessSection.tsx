@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Clock, ArrowRight, X, ShieldAlert } from 'lucide-react';
+import { BookOpen, Clock, ArrowRight, X, ShieldAlert, ExternalLink, Link2 } from 'lucide-react';
 import {
   CONSULTATION_STEPS,
   KNOWLEDGE_ARTICLES,
   type KnowledgeArticle,
 } from '../data/astroData';
 
-export default function KnowledgeAndProcessSection() {
+export default function KnowledgeAndProcessSection({
+  articles = KNOWLEDGE_ARTICLES,
+}: {
+  articles?: KnowledgeArticle[];
+}) {
   const [activeArticle, setActiveArticle] = useState<KnowledgeArticle | null>(null);
 
   return (
@@ -80,7 +84,7 @@ export default function KnowledgeAndProcessSection() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {KNOWLEDGE_ARTICLES.map((art, idx) => (
+            {articles.map((art, idx) => (
               <motion.button
                 key={art.id}
                 type="button"
@@ -89,26 +93,46 @@ export default function KnowledgeAndProcessSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.45, delay: idx * 0.07 }}
-                className="text-left group bg-[#140D09] rounded-2xl p-6 border border-[#2E2019] hover:border-[#FF9933] shadow-sm hover:shadow-xl transition-all flex flex-col justify-between cursor-pointer"
+                className="text-left group bg-[#140D09] rounded-2xl overflow-hidden border border-[#2E2019] hover:border-[#FF9933] shadow-sm hover:shadow-xl transition-all flex flex-col justify-between cursor-pointer"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FFF3C4] text-[#FF9933]">
-                      {art.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#8C522B]">
-                      <Clock className="w-3 h-3" />
-                      {art.readTime}
-                    </span>
+                  {art.image && (
+                    <div className="h-40 w-full overflow-hidden bg-[#090605] border-b border-[#2E2019]">
+                      <img
+                        src={art.image}
+                        alt={art.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                  )}
+                  <div className="p-5 pb-0">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FFF3C4] text-[#FF9933]">
+                        {art.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[#8C522B]">
+                        <Clock className="w-3 h-3" />
+                        {art.readTime}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-bold text-base text-white leading-snug mb-2">
+                      {art.title}
+                    </h3>
+                    <p className="text-xs text-zinc-300 leading-relaxed line-clamp-3">{art.summary}</p>
                   </div>
-                  <h3 className="font-display font-bold text-base text-white leading-snug mb-2">
-                    {art.title}
-                  </h3>
-                  <p className="text-xs text-zinc-300 leading-relaxed">{art.summary}</p>
                 </div>
 
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#FF9933] group-hover:translate-x-1 transition-transform">
-                  Read Article <ArrowRight className="w-3.5 h-3.5" />
+                <div className="p-5 pt-4 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#FF9933] group-hover:translate-x-1 transition-transform">
+                    Read Article <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                  {art.links && art.links.length > 0 && (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+                      <Link2 className="w-3 h-3 text-[#FFB35C]" />
+                      {art.links.length} link{art.links.length > 1 ? 's' : ''}
+                    </span>
+                  )}
                 </div>
               </motion.button>
             ))}
@@ -131,25 +155,91 @@ export default function KnowledgeAndProcessSection() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl bg-[#140D09] text-white rounded-3xl p-7 sm:p-9 shadow-2xl border-2 border-[#FF9933] space-y-4"
+              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-[#140D09] text-white rounded-3xl shadow-2xl border-2 border-[#FF9933]"
             >
               <button
                 type="button"
                 onClick={() => setActiveArticle(null)}
-                className="absolute top-4 right-4 p-2 rounded-full bg-[#140D09] text-white hover:bg-[#090605] hover:text-white transition-colors cursor-pointer"
+                className="sticky top-4 float-right mr-4 mt-4 z-10 p-2 rounded-full bg-[#090605]/85 border border-[#2E2019] text-white hover:border-[#FF9933] transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#FF9933]">
-                {activeArticle.category} • {activeArticle.readTime}
-              </span>
-              <h3 className="font-display text-2xl font-bold text-white">
-                {activeArticle.title}
-              </h3>
-              <div className="space-y-3 text-sm sm:text-base text-zinc-300 leading-relaxed">
-                {activeArticle.content.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
+
+              {activeArticle.image && (
+                <div className="w-full h-56 sm:h-72 overflow-hidden bg-[#090605] border-b border-[#2E2019]">
+                  <img
+                    src={activeArticle.image}
+                    alt={activeArticle.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              <div className="p-6 sm:p-9 space-y-4">
+                <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#FF9933]">
+                  {activeArticle.category} • {activeArticle.readTime}
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white leading-snug">
+                  {activeArticle.title}
+                </h3>
+                {activeArticle.summary && (
+                  <p className="text-sm text-[#FDE68A]/90 italic border-l-2 border-[#FF9933] pl-3">
+                    {activeArticle.summary}
+                  </p>
+                )}
+
+                <div className="space-y-3 text-sm sm:text-base text-zinc-300 leading-relaxed pt-2">
+                  {activeArticle.content.map((block, i) => {
+                    const trimmed = block.trim();
+                    if (trimmed.startsWith('## ') || trimmed.startsWith('### ')) {
+                      return (
+                        <h4
+                          key={i}
+                          className="font-display text-lg sm:text-xl font-bold text-[#FDE68A] pt-3"
+                        >
+                          {trimmed.replace(/^#{2,3}\s+/, '')}
+                        </h4>
+                      );
+                    }
+                    if (trimmed.startsWith('- ') || trimmed.startsWith('• ')) {
+                      return (
+                        <div key={i} className="flex items-start gap-2 pl-2 text-zinc-200">
+                          <span className="text-[#FF9933] font-bold">•</span>
+                          <span>{trimmed.replace(/^[-•]\s+/, '')}</span>
+                        </div>
+                      );
+                    }
+                    return <p key={i}>{trimmed}</p>;
+                  })}
+                </div>
+
+                {activeArticle.links && activeArticle.links.length > 0 && (
+                  <div className="pt-5 mt-5 border-t border-[#2E2019] space-y-2.5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#FF9933]">
+                      Related Links &amp; References
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
+                      {activeArticle.links.map((lnk, idx) => {
+                        const isExternal = lnk.url.startsWith('http');
+                        return (
+                          <a
+                            key={idx}
+                            href={lnk.url}
+                            target={isExternal ? '_blank' : undefined}
+                            rel={isExternal ? 'noopener noreferrer' : undefined}
+                            onClick={() => {
+                              if (!isExternal) setActiveArticle(null);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#090605] border border-[#FF9933]/40 hover:border-[#FF9933] text-xs font-semibold text-[#FDE68A] transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5 text-[#FF9933]" />
+                            {lnk.label || lnk.url}
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </motion.div>
           </motion.div>

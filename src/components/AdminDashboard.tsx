@@ -14,6 +14,7 @@ import {
   EyeOff,
   Sliders,
   Shield,
+  Link2,
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import {
@@ -27,9 +28,12 @@ import {
   STORE_PRODUCTS,
   SERVICES,
   TESTIMONIALS,
+  KNOWLEDGE_ARTICLES,
   type RemedyProduct,
   type StoreItem,
   type ServiceItem,
+  type KnowledgeArticle,
+  type ArticleLink,
   type SiteSettings,
 } from '../data/astroData';
 import type { TestimonialItem, GalleryPhoto, SocialPostItem, EnquiryItem } from '../hooks/useSiteData';
@@ -38,6 +42,7 @@ type AdminTab =
   | 'paintings'
   | 'store'
   | 'services'
+  | 'articles'
   | 'testimonials'
   | 'gallery'
   | 'social'
@@ -68,6 +73,7 @@ export default function AdminDashboard({
   testimonials,
   galleryPhotos,
   socialPosts,
+  articles,
   siteSettings,
   onRefresh,
   onExit,
@@ -78,6 +84,7 @@ export default function AdminDashboard({
   testimonials: TestimonialItem[];
   galleryPhotos: GalleryPhoto[];
   socialPosts: SocialPostItem[];
+  articles: KnowledgeArticle[];
   siteSettings: SiteSettings;
   onRefresh: () => Promise<void>;
   onExit: () => void;
@@ -143,6 +150,18 @@ export default function AdminDashboard({
   const [smPlatform, setSmPlatform] = useState<'youtube' | 'instagram'>('youtube');
   const [smTitle, setSmTitle] = useState('');
   const [smUrl, setSmUrl] = useState('');
+
+  // Articles Form State
+  const [aEditId, setAEditId] = useState<string | null>(null);
+  const [aTitle, setATitle] = useState('');
+  const [aCategory, setACategory] = useState('Jyotish');
+  const [aReadTime, setAReadTime] = useState('4 min read');
+  const [aImage, setAImage] = useState('');
+  const [aSummary, setASummary] = useState('');
+  const [aBody, setABody] = useState('');
+  const [aLinks, setALinks] = useState<ArticleLink[]>([]);
+  const [aLinkLabel, setALinkLabel] = useState('');
+  const [aLinkUrl, setALinkUrl] = useState('');
 
   // Website Controls State
   const [cfg, setCfg] = useState<SiteSettings>(siteSettings);
@@ -304,6 +323,19 @@ export default function AdminDashboard({
         }))
       );
       await supabase.from('testimonials').insert(TESTIMONIALS);
+      await supabase.from('articles').upsert(
+        KNOWLEDGE_ARTICLES.map((art) => ({
+          id: art.id,
+          title: art.title,
+          category: art.category,
+          read_time: art.readTime,
+          image: art.image || '',
+          summary: art.summary,
+          content: art.content,
+          links: art.links || [],
+          is_visible: true,
+        }))
+      );
       await supabase.from('site_settings').upsert({ id: 'main', settings: cfg });
       await onRefresh();
       setStatusMsg('Default website data synced to Supabase!');
@@ -503,6 +535,63 @@ export default function AdminDashboard({
     setStatusMsg(error ? `Error: ${error.message}` : 'Website Controls & Visibility saved live!');
   };
 
+  const addArticleLink = () => {
+    const cleanUrl = aLinkUrl.trim();
+    if (!cleanUrl) return;
+    setALinks((prev) => [
+      ...prev,
+      { label: aLinkLabel.trim() || cleanUrl, url: cleanUrl },
+    ]);
+    setALinkLabel('');
+    setALinkUrl('');
+  };
+
+  const saveArticle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !aTitle.trim()) return;
+    setBusy(true);
+    const id = aEditId || `article-${Date.now()}`;
+    const paragraphs = aBody
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const finalLinks = [...aLinks];
+    if (aLinkUrl.trim()) {
+      finalLinks.push({
+        label: aLinkLabel.trim() || aLinkUrl.trim(),
+        url: aLinkUrl.trim(),
+      });
+    }
+    const { error } = await supabase.from('articles').upsert({
+      id,
+      title: aTitle.trim(),
+      category: aCategory.trim() || 'Jyotish',
+      read_time: aReadTime.trim() || '4 min read',
+      image: aImage.trim(),
+      summary: aSummary.trim(),
+      content: paragraphs,
+      links: finalLinks,
+      is_visible: true,
+    });
+    setBusy(false);
+    if (error) {
+      setStatusMsg(`Article error: ${error.message}`);
+    } else {
+      setAEditId(null);
+      setATitle('');
+      setACategory('Jyotish');
+      setAReadTime('4 min read');
+      setAImage('');
+      setASummary('');
+      setABody('');
+      setALinks([]);
+      setALinkLabel('');
+      setALinkUrl('');
+      await onRefresh();
+      setStatusMsg('Article published live!');
+    }
+  };
+
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
@@ -650,6 +739,7 @@ export default function AdminDashboard({
                     ['paintings', `Vastu Paintings (${paintings.length})`],
                     ['store', `Spiritual Store (${storeProducts.length})`],
                     ['services', `Services (${services.length})`],
+                    ['articles', `Articles (${articles.length})`],
                     ['gallery', `Gallery (${galleryPhotos.length})`],
                     ['social', `YouTube & IG (${socialPosts.length})`],
                     ['enquiries', `Enquiries (${enquiries.length})`],
@@ -1749,6 +1839,259 @@ export default function AdminDashboard({
                     Send Email Change Confirmation
                   </button>
                 </form>
+              </div>
+            )}
+
+            {/* ARTICLES / KNOWLEDGE CENTRE MANAGER */}
+            {tab === 'articles' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <form
+                  onSubmit={saveArticle}
+                  className="lg:col-span-5 bg-[#140D09] border border-[#2E2019] rounded-3xl p-6 space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
+                      {aEditId ? 'Edit Article' : 'Publish New Article'}
+                    </h2>
+                    {aEditId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAEditId(null);
+                          setATitle('');
+                          setAImage('');
+                          setASummary('');
+                          setABody('');
+                          setALinks([]);
+                        }}
+                        className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+                      >
+                        Cancel Edit
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Cover Photo Upload */}
+                  <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed border-[#FF9933]/50 bg-[#090605] text-xs font-semibold text-[#FDE68A] cursor-pointer hover:border-[#FF9933]">
+                    <Upload className="w-4 h-4" />
+                    Upload Article Cover Photo (Phone / PC)
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(e, setAImage, 'articles')}
+                    />
+                  </label>
+                  <input
+                    value={aImage}
+                    onChange={(e) => setAImage(e.target.value)}
+                    placeholder="Or paste Cover Photo URL (/images/...)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm"
+                  />
+                  {aImage && (
+                    <img
+                      src={aImage}
+                      alt="Article cover preview"
+                      className="w-full h-32 object-cover rounded-xl border border-[#2E2019]"
+                    />
+                  )}
+
+                  {/* Main Heading */}
+                  <input
+                    required
+                    value={aTitle}
+                    onChange={(e) => setATitle(e.target.value)}
+                    placeholder="Article Heading / Title *"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm font-semibold"
+                  />
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      value={aCategory}
+                      onChange={(e) => setACategory(e.target.value)}
+                      placeholder="Category (e.g. Jyotish, Vastu)"
+                      className="px-3.5 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm"
+                    />
+                    <input
+                      value={aReadTime}
+                      onChange={(e) => setAReadTime(e.target.value)}
+                      placeholder="Read Time (e.g. 5 min read)"
+                      className="px-3.5 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm"
+                    />
+                  </div>
+
+                  {/* Short Summary */}
+                  <textarea
+                    rows={2}
+                    value={aSummary}
+                    onChange={(e) => setASummary(e.target.value)}
+                    placeholder="Short Summary (shown on card preview)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm"
+                  />
+
+                  {/* Long Description */}
+                  <div>
+                    <textarea
+                      required
+                      rows={8}
+                      value={aBody}
+                      onChange={(e) => setABody(e.target.value)}
+                      placeholder={
+                        'Write Long Description / Full Article here...\n\nTip:\n## Sub-Heading inside article\nNormal paragraph...\n- Bullet point item'
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm leading-relaxed"
+                    />
+                    <p className="text-[11px] text-zinc-400 mt-1">
+                      Tip: Start any line with <code className="text-[#FF9933]">## </code> for a Sub-Heading or{' '}
+                      <code className="text-[#FF9933]">- </code> for bullet points.
+                    </p>
+                  </div>
+
+                  {/* Paste Links */}
+                  <div className="rounded-2xl bg-[#090605] border border-[#2E2019] p-3.5 space-y-2.5">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#FDE68A]">
+                      <Link2 className="w-3.5 h-3.5 text-[#FF9933]" />
+                      Paste Links (YouTube, Instagram, Product, or Reference)
+                    </div>
+                    <input
+                      value={aLinkLabel}
+                      onChange={(e) => setALinkLabel(e.target.value)}
+                      placeholder="Link Title (e.g. Watch Video / Book Consultation)"
+                      className="w-full px-3 py-2 rounded-lg bg-[#140D09] border border-[#2E2019] text-white text-xs"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        value={aLinkUrl}
+                        onChange={(e) => setALinkUrl(e.target.value)}
+                        placeholder="Paste URL (https://... or #remedies)"
+                        className="flex-1 px-3 py-2 rounded-lg bg-[#140D09] border border-[#2E2019] text-white text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={addArticleLink}
+                        className="px-3 py-2 rounded-lg bg-[#1F140E] border border-[#FF9933]/40 text-xs font-bold text-[#FDE68A] hover:bg-[#2E2019] cursor-pointer"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                    {aLinks.length > 0 && (
+                      <div className="space-y-1.5 pt-1">
+                        {aLinks.map((lnk, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between gap-2 text-xs bg-[#140D09] border border-[#2E2019] rounded-lg px-2.5 py-1.5"
+                          >
+                            <span className="truncate text-[#FDE68A]">
+                              {lnk.label} <span className="text-zinc-500">({lnk.url})</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setALinks((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              className="text-[#FF6B6B] hover:text-white text-[11px] font-bold cursor-pointer shrink-0"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full py-3 rounded-xl bg-[#FF9933] hover:bg-[#FFB35C] text-[#090605] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {aEditId ? 'Update Article Live' : 'Publish Article Live'}
+                  </button>
+                </form>
+
+                {/* Existing Articles List */}
+                <div className="lg:col-span-7 space-y-3">
+                  {articles.map((art) => (
+                    <div
+                      key={art.id}
+                      className={`bg-[#140D09] border border-[#2E2019] rounded-2xl p-4 flex items-center justify-between gap-4 ${
+                        art.isVisible === false ? 'opacity-50' : ''
+                      }`}
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        {art.image ? (
+                          <img
+                            src={art.image}
+                            alt={art.title}
+                            className="w-16 h-16 rounded-xl object-cover border border-[#2E2019] shrink-0"
+                          />
+                        ) : (
+                          <div className="w-16 h-16 rounded-xl bg-[#090605] border border-[#2E2019] flex items-center justify-center text-[#FF9933] text-xs font-bold shrink-0">
+                            Article
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="text-[11px] text-[#FF9933] font-bold uppercase tracking-wider">
+                            {art.category} • {art.readTime}
+                          </div>
+                          <div className="font-serif font-bold text-white truncate">
+                            {art.title}
+                          </div>
+                          <div className="text-xs text-zinc-400 truncate">
+                            {art.summary || art.content[0] || ''}
+                          </div>
+                          {art.links && art.links.length > 0 && (
+                            <div className="text-[11px] text-[#2ED573] mt-0.5">
+                              {art.links.length} link{art.links.length > 1 ? 's' : ''} attached
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => toggleVisibility('articles', art.id, art.isVisible)}
+                          title={art.isVisible === false ? 'Show on Website' : 'Hide from Website'}
+                          className="p-2 rounded-lg bg-[#1F140E] text-zinc-300 hover:bg-[#2E2019] cursor-pointer"
+                        >
+                          {art.isVisible === false ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAEditId(art.id);
+                            setATitle(art.title);
+                            setACategory(art.category);
+                            setAReadTime(art.readTime);
+                            setAImage(art.image || '');
+                            setASummary(art.summary);
+                            setABody(art.content.join('\n\n'));
+                            setALinks(art.links || []);
+                          }}
+                          className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] hover:bg-[#2E2019] cursor-pointer"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!supabase) return;
+                            await supabase.from('articles').delete().eq('id', art.id);
+                            await onRefresh();
+                            setStatusMsg('Article deleted.');
+                          }}
+                          className="p-2 rounded-lg bg-[#3A1212] text-[#FF6B6B] hover:bg-[#521818] cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </>

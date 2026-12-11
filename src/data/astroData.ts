@@ -479,13 +479,21 @@ export const CONSULTATION_STEPS = [
   { step: '05', title: 'LIVE Session', desc: 'Receive your reading, written summary & practical remedies.' },
 ];
 
+export interface ArticleLink {
+  label: string;
+  url: string;
+}
+
 export interface KnowledgeArticle {
   id: string;
   category: string;
   title: string;
   readTime: string;
+  image?: string;
   summary: string;
   content: string[];
+  links?: ArticleLink[];
+  isVisible?: boolean;
 }
 
 export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
@@ -494,42 +502,68 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
     category: 'Jyotish',
     title: 'Understanding Mahadasha & Why Timing Matters More Than Fear',
     readTime: '4 min read',
+    image: '/images/cosmic-temple-bg.jpg',
     summary: 'How planetary periods shape career, marriage, and finances—and why practical awareness beats superstition.',
     content: [
       'In Vedic Jyotish, your birth chart (Janam Kundali) is a static map, while Vimshottari Mahadasha and Antardasha act as the clock that activates specific houses at specific phases of life.',
+      '## Why Timing Beats Fear',
       'Even a strong Rajayoga waits for its supporting Dasha to manifest, just as a challenging transit passes once its cycle completes. Understanding timing removes anxiety and helps you plan career switches, investments, or marriage with clarity.',
     ],
+    links: [
+      { label: 'Watch Insights on @astroaashish YouTube', url: 'https://www.youtube.com/@astroaashish' },
+      { label: 'Check Your Lahiri Kundali Below', url: '#tools' },
+    ],
+    isVisible: true,
   },
   {
     id: 'vastu-paintings-guide',
     category: 'Vastu',
     title: 'Which Wall Suits Sunrise Art, 7 Horses & Waterfall Paintings?',
     readTime: '3 min read',
+    image: '/images/vastu-sunrise-art.jpg',
     summary: 'Traditional Vastu direction principles for placing handmade canvas art without structural changes.',
     content: [
       'East (Purva) governs new beginnings, health, and social visibility—making Sunrise Art ideal here. North (Uttar) represents Kuber and fluid cash flow, suiting Waterfall & Lotus imagery flowing inward.',
-      'South or East walls support the forward momentum of 7 Running Horses, while the North-East (Ishaan Kon) anchors meditation and Shri Yantra sacred geometry.',
+      '## Quick Direction Placement Guide',
+      '- East Wall: Sunrise Art for new opportunities and positivity.',
+      '- South / East Wall: 7 Running Horses for career momentum and stability.',
+      '- North-East (Ishaan Kon): Sacred Yantra Art for meditation and clarity.',
     ],
+    links: [
+      { label: 'Explore Handmade Vastu Paintings', url: '#remedies' },
+      { label: 'Follow @astroav3 on Instagram', url: 'https://www.instagram.com/astroav3/' },
+    ],
+    isVisible: true,
   },
   {
     id: 'tantra-mantra-discipline',
     category: 'Tantra & Shastra',
     title: 'Mantra & Yantra: Source-Based Discipline Over Blind Rituals',
     readTime: '5 min read',
+    image: '/images/vastu-yantra-art.jpg',
     summary: 'Why authentic Shastra focuses on sankalpa, breath, and daily consistency rather than fear.',
     content: [
       'Traditional Mantra and Yantra practices work through focused mental resonance (sankalpa) and geometric harmony. At Astro AV Service, we emphasize clean, verifiable, and safe spiritual disciplines.',
     ],
+    links: [
+      { label: 'Explore Spiritual Store & Yantras', url: '#store' },
+    ],
+    isVisible: true,
   },
   {
     id: 'healing-chakra-dowsing',
     category: 'Healing & Awareness',
     title: 'Aura Assessment, Dowsing & Chakra Awareness Explained Simply',
     readTime: '4 min read',
+    image: '/images/reiki-crystals.jpg',
     summary: 'How reflective energy practices support emotional balance and calm living spaces.',
     content: [
       'Aura assessment, L-Rod dowsing, Reiki, and Chakra awareness are reflective wellness practices designed to bring calm, grounding, and spatial harmony—never a substitute for medical diagnosis.',
     ],
+    links: [
+      { label: 'Book a Healing / Dowsing Session', url: '#book' },
+    ],
+    isVisible: true,
   },
 ];
 
