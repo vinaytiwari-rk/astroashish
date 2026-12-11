@@ -15,12 +15,6 @@ const HERO_SLIDES = [
         Balance Your <em className="italic text-[#2ED573]">Space.</em>
       </>
     ),
-    headlineHi: (
-      <>
-        अपनी <em className="italic text-[#FF9933]">ऊर्जा</em> संरेखित करें,{' '}
-        अपना <em className="italic text-[#2ED573]">स्थान</em> संतुलित करें।
-      </>
-    ),
     description:
       'exploring Jyotish, Prashna Kundali, Tarot, Reiki, Crystal Healing, Kodi, Dowsing, and Handmade Vastu Paintings with clarity and spiritual positivity.',
     pillars: [
@@ -40,12 +34,6 @@ const HERO_SLIDES = [
       <>
         Decode Your <em className="italic text-[#FF9933]">Destiny,</em>{' '}
         Walk With <em className="italic text-[#2ED573]">Clarity.</em>
-      </>
-    ),
-    headlineHi: (
-      <>
-        अपनी <em className="italic text-[#FF9933]">कुंडली</em> समझें,{' '}
-        स्पष्टता से <em className="italic text-[#2ED573]">आगे बढ़ें।</em>
       </>
     ),
     description:
@@ -69,12 +57,6 @@ const HERO_SLIDES = [
         Decisions <em className="italic text-[#2ED573]">Matter.</em>
       </>
     ),
-    headlineHi: (
-      <>
-        जब निर्णय <em className="italic text-[#FF9933]">महत्वपूर्ण</em> हों,{' '}
-        पाएं सटीक <em className="italic text-[#2ED573]">मार्गदर्शन।</em>
-      </>
-    ),
     description:
       'No birth time needed — receive focused insight for love, relationships, business, and urgent questions through Tarot Card Reading, Prashna Kundali & Kodi.',
     pillars: [
@@ -96,12 +78,6 @@ const HERO_SLIDES = [
         Energize Your <em className="italic text-[#2ED573]">Home.</em>
       </>
     ),
-    headlineHi: (
-      <>
-        अपनी <em className="italic text-[#FF9933]">आभा</em> शुद्ध करें,{' '}
-        घर में <em className="italic text-[#2ED573]">सकारात्मकता</em> लाएं।
-      </>
-    ),
     description:
       'Balance chakras and living spaces with Reiki Energy Healing, Crystal Therapy, Aura Assessment & Dowsing, Tantra-Mantra-Ratna, and Custom Vastu Canvas Art.',
     pillars: [
@@ -118,10 +94,8 @@ const HERO_SLIDES = [
 
 export default function HeroSection({
   siteSettings,
-  lang = 'en',
 }: {
   siteSettings?: SiteSettings;
-  lang?: 'en' | 'hi';
 }) {
   const [slideIdx, setSlideIdx] = useState(0);
 
@@ -157,7 +131,7 @@ export default function HeroSection({
           <div className="lg:col-span-6 space-y-6 lg:pl-28 xl:pl-32">
             <AnimatePresence mode="wait">
               <motion.div
-                key={`hero-text-${slideIdx}-${lang}`}
+                key={`hero-text-${slideIdx}`}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
@@ -170,7 +144,7 @@ export default function HeroSection({
                 </div>
 
                 <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.45rem] font-bold leading-[1.08] tracking-tight text-white">
-                  {lang === 'hi' ? currentSlide.headlineHi : currentSlide.headlineEn}
+                  {currentSlide.headlineEn}
                 </h1>
 
                 <p className="text-sm sm:text-base text-zinc-200 max-w-xl leading-relaxed">

@@ -31,7 +31,6 @@ const VASTU_MARQUEE_ITEMS = [
 export function App() {
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [lang, setLang] = useState<'en' | 'hi'>('en');
   const [isAdminRoute, setIsAdminRoute] = useState(
     () => window.location.pathname === '/admin' || window.location.hash === '#admin'
   );
@@ -106,11 +105,9 @@ export function App() {
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         marqueeText={siteSettings.marqueeText}
-        lang={lang}
-        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
       />
       <main className="relative z-10 flex-1">
-        <HeroSection siteSettings={siteSettings} lang={lang} />
+        <HeroSection siteSettings={siteSettings} />
         <PanchangWidget />
         <SacredMarquee />
         {siteSettings.showQuickStrip && <QuickCategoryStrip />}

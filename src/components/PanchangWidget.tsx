@@ -2,13 +2,13 @@ import { Sun, Moon, Clock, Sparkles } from 'lucide-react';
 import { computeLahiriPanchang } from '../lib/vedicAstro';
 
 const VARA_DATA = [
-  { vara: 'Ravivaar (Sunday)', planet: 'Surya (Sun)', rahuKaal: '04:30 PM – 06:00 PM', color: 'Saffron / Gold', mantra: 'ॐ सूर्याय नमः' },
-  { vara: 'Somavaar (Monday)', planet: 'Chandra (Moon)', rahuKaal: '07:30 AM – 09:00 AM', color: 'Pearl White', mantra: 'ॐ नमः शिवाय' },
-  { vara: 'Mangalvaar (Tuesday)', planet: 'Mangal (Mars)', rahuKaal: '03:00 PM – 04:30 PM', color: 'Coral Red', mantra: 'ॐ हं हनुमते नमः' },
-  { vara: 'Budhvaar (Wednesday)', planet: 'Budh (Mercury)', rahuKaal: '12:00 PM – 01:30 PM', color: 'Emerald Green', mantra: 'ॐ गं गणपतये नमः' },
-  { vara: 'Guruvaar (Thursday)', planet: 'Guru (Jupiter)', rahuKaal: '01:30 PM – 03:00 PM', color: 'Turmeric Yellow', mantra: 'ॐ नमो भगवते वासुदेवाय' },
-  { vara: 'Shukravaar (Friday)', planet: 'Shukra (Venus)', rahuKaal: '10:30 AM – 12:00 PM', color: 'Ivory / Pink', mantra: 'ॐ श्रीं महालक्ष्म्यै नमः' },
-  { vara: 'Shanivaar (Saturday)', planet: 'Shani (Saturn)', rahuKaal: '09:00 AM – 10:30 AM', color: 'Deep Indigo', mantra: 'ॐ शं शनैश्चराय नमः' },
+  { vara: 'Ravivaar (Sunday)', planet: 'Surya (Sun)', rahuKaal: '04:30 PM – 06:00 PM', color: 'Saffron / Gold', mantra: 'Om Suryaya Namah' },
+  { vara: 'Somavaar (Monday)', planet: 'Chandra (Moon)', rahuKaal: '07:30 AM – 09:00 AM', color: 'Pearl White', mantra: 'Om Namah Shivaya' },
+  { vara: 'Mangalvaar (Tuesday)', planet: 'Mangal (Mars)', rahuKaal: '03:00 PM – 04:30 PM', color: 'Coral Red', mantra: 'Om Hanumate Namah' },
+  { vara: 'Budhvaar (Wednesday)', planet: 'Budh (Mercury)', rahuKaal: '12:00 PM – 01:30 PM', color: 'Emerald Green', mantra: 'Om Gam Ganapataye Namah' },
+  { vara: 'Guruvaar (Thursday)', planet: 'Guru (Jupiter)', rahuKaal: '01:30 PM – 03:00 PM', color: 'Turmeric Yellow', mantra: 'Om Namo Bhagavate Vasudevaya' },
+  { vara: 'Shukravaar (Friday)', planet: 'Shukra (Venus)', rahuKaal: '10:30 AM – 12:00 PM', color: 'Ivory / Pink', mantra: 'Om Shreem Mahalakshmyai Namah' },
+  { vara: 'Shanivaar (Saturday)', planet: 'Shani (Saturn)', rahuKaal: '09:00 AM – 10:30 AM', color: 'Deep Indigo', mantra: 'Om Sham Shanaischaraya Namah' },
 ];
 
 export default function PanchangWidget() {

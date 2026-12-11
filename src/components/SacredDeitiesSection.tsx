@@ -4,7 +4,7 @@ const DEITIES = [
   {
     id: 'shiva',
     name: 'Bhagwan Shiva',
-    hindi: 'ॐ नमः शिवाय',
+    mantra: 'Om Namah Shivaya',
     role: 'Transformation, Meditation & Cosmic Balance',
     planet: 'Surya & Chandra Grace',
     image: '/images/deity-shiva.jpg',
@@ -14,7 +14,7 @@ const DEITIES = [
   {
     id: 'vishnu',
     name: 'Lord Vishnu',
-    hindi: 'ॐ नमो भगवते वासुदेवाय',
+    mantra: 'Om Namo Bhagavate Vasudevaya',
     role: 'Dharma, Preservation & Divine Order',
     planet: 'Guru (Jupiter) Grace',
     image: '/images/deity-vishnu.jpg',
@@ -24,7 +24,7 @@ const DEITIES = [
   {
     id: 'laxmi',
     name: 'Maa Laxmi',
-    hindi: 'ॐ श्रीं महालक्ष्म्यै नमः',
+    mantra: 'Om Shreem Mahalakshmyai Namah',
     role: 'Abundance, Harmony & Sacred Prosperity',
     planet: 'Shukra (Venus) Grace',
     image: '/images/deity-laxmi.jpg',
@@ -34,7 +34,7 @@ const DEITIES = [
   {
     id: 'durga',
     name: 'Maa Durga',
-    hindi: 'ॐ दुं दुर्गायै नमः',
+    mantra: 'Om Dum Durgayai Namah',
     role: 'Courage, Protection & Inner Strength',
     planet: 'Mangal & Rahu Balance',
     image: '/images/deity-durga.jpg',
@@ -44,7 +44,7 @@ const DEITIES = [
   {
     id: 'ganesh',
     name: 'Bhagwan Ganesh',
-    hindi: 'ॐ गं गणपतये नमः',
+    mantra: 'Om Gam Ganapataye Namah',
     role: 'Auspicious Beginnings & Remover of Obstacles',
     planet: 'Ketu & Budh Grace',
     image: '/images/deity-ganesh.jpg',
@@ -54,7 +54,7 @@ const DEITIES = [
   {
     id: 'saraswati',
     name: 'Maa Saraswati',
-    hindi: 'ॐ ऐं सरस्वत्यै नमः',
+    mantra: 'Om Aim Saraswatyai Namah',
     role: 'Wisdom, Speech, Jyotish & Creative Clarity',
     planet: 'Budh (Mercury) Grace',
     image: '/images/deity-saraswati.jpg',
@@ -105,8 +105,8 @@ export default function SacredDeitiesSection() {
                 </span>
                 <h3 className="font-serif text-2xl font-bold text-white">{deity.name}</h3>
                 <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">{deity.role}</p>
-                <div className="pt-3 border-t border-[#2E2019] font-hindi text-sm font-semibold text-[#FDE68A]">
-                  {deity.hindi}
+                <div className="pt-3 border-t border-[#2E2019] text-sm font-semibold text-[#FDE68A]">
+                  {deity.mantra}
                 </div>
               </div>
             </motion.div>

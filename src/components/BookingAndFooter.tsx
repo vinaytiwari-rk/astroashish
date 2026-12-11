@@ -243,7 +243,7 @@ export default function BookingAndFooter() {
                     {CONTACT.brand}
                   </div>
                   <div className="text-xs text-white/70">
-                    {CONTACT.panditName} ({CONTACT.panditNameHindi})
+                    {CONTACT.panditName}
                   </div>
                 </div>
               </div>

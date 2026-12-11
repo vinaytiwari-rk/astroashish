@@ -111,11 +111,11 @@ export default function AboutAndMediaSection({
                     className="w-full h-[430px] object-cover object-top"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#090605] via-[#090605]/80 to-transparent p-5 pt-14 text-center">
-                    <div className="font-hindi text-lg font-bold text-[#FDE68A]">
-                      {CONTACT.panditNameHindi}
+                    <div className="font-serif text-lg font-bold text-[#FDE68A]">
+                      {CONTACT.panditName}
                     </div>
                     <div className="text-xs font-semibold uppercase tracking-widest text-zinc-300 mt-0.5">
-                      {CONTACT.panditName} · {CONTACT.brand}
+                      {CONTACT.brand}
                     </div>
                   </div>
                 </div>

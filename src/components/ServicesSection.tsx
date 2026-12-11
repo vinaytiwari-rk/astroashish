@@ -259,8 +259,8 @@ export default function ServicesSection({
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-hindi text-[11px] font-semibold text-[#FDE68A]">
-                          {service.hindiTag}
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FDE68A]">
+                          {service.categoryGroup}
                         </div>
                         <div className="font-serif font-bold text-lg text-white truncate">
                           {service.title}
@@ -300,8 +300,8 @@ export default function ServicesSection({
 
                   <div className="p-6 sm:p-8 space-y-4">
                     <div>
-                      <p className="font-hindi text-xs font-semibold text-[#FF9933]">
-                        {activeService.hindiTag}
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#FF9933]">
+                        {activeService.badge}
                       </p>
                       <h3 className="font-serif text-2xl font-bold text-white mt-1">
                         {activeService.title}
