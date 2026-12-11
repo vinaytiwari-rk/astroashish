@@ -32,7 +32,8 @@ export function App() {
     () => window.location.pathname === '/admin' || window.location.hash === '#admin'
   );
 
-  const { paintings, storeProducts, services, testimonials, refresh } = useSiteData();
+  const { paintings, storeProducts, services, testimonials, siteSettings, refresh } =
+    useSiteData();
 
   useEffect(() => {
     const onNav = () => {
@@ -55,6 +56,7 @@ export function App() {
         storeProducts={storeProducts}
         services={services}
         testimonials={testimonials}
+        siteSettings={siteSettings}
         onRefresh={refresh}
         onExit={() => {
           window.history.pushState({}, '', '/');
@@ -64,32 +66,56 @@ export function App() {
     );
   }
 
+  const visiblePaintings = paintings.filter((p) => p.isVisible !== false);
+  const visibleStore = storeProducts.filter((p) => p.isVisible !== false);
+  const visibleServices = services.filter((s) => s.isVisible !== false);
   const cartCount = cart.reduce((sum, entry) => sum + entry.qty, 0);
 
   return (
     <div className="relative min-h-screen flex flex-col bg-[#090605] text-white">
       <CosmicAtmosphere />
 
-      <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
+      <Navbar
+        cartCount={cartCount}
+        onOpenCart={() => setCartOpen(true)}
+        marqueeText={siteSettings.marqueeText}
+      />
       <main className="relative z-10 flex-1">
-        <HeroSection />
+        <HeroSection siteSettings={siteSettings} />
         <SacredMarquee />
-        <QuickCategoryStrip />
-        <SacredDeitiesSection />
-        <AboutAndMediaSection testimonials={testimonials} />
-        <ServicesSection services={services} />
-        <SacredMarquee items={VASTU_MARQUEE_ITEMS} reverse />
-        <VastuRemediesSection paintings={paintings} />
-        <StoreAndCartSection
-          products={storeProducts}
-          cart={cart}
-          setCart={setCart}
-          cartOpen={cartOpen}
-          setCartOpen={setCartOpen}
-        />
-        <KnowledgeAndProcessSection />
-        <NumerologyCalculator />
-        <BookingAndFooter />
+        {siteSettings.showQuickStrip && <QuickCategoryStrip />}
+        {siteSettings.showDeities && <SacredDeitiesSection />}
+        {(siteSettings.showAbout || siteSettings.showTestimonials) && (
+          <AboutAndMediaSection
+            testimonials={testimonials}
+            showAbout={siteSettings.showAbout}
+            showTestimonials={siteSettings.showTestimonials}
+            philosophyQuote={siteSettings.philosophyQuote}
+          />
+        )}
+        {siteSettings.showServices && <ServicesSection services={visibleServices} />}
+        {(siteSettings.showPaintings || siteSettings.showCustomRoom) && (
+          <>
+            <SacredMarquee items={VASTU_MARQUEE_ITEMS} reverse />
+            <VastuRemediesSection
+              paintings={visiblePaintings}
+              showPaintings={siteSettings.showPaintings}
+              showCustomRoom={siteSettings.showCustomRoom}
+            />
+          </>
+        )}
+        {siteSettings.showStore && (
+          <StoreAndCartSection
+            products={visibleStore}
+            cart={cart}
+            setCart={setCart}
+            cartOpen={cartOpen}
+            setCartOpen={setCartOpen}
+          />
+        )}
+        {siteSettings.showKnowledge && <KnowledgeAndProcessSection />}
+        {siteSettings.showTools && <NumerologyCalculator />}
+        {siteSettings.showBooking && <BookingAndFooter />}
       </main>
     </div>
   );

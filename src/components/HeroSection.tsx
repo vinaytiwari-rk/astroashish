@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { InstagramIcon, YoutubeIcon } from './SocialIcons';
 import HoroscopeWheel from './HoroscopeWheel';
-import { CONTACT } from '../data/astroData';
+import { CONTACT, type SiteSettings } from '../data/astroData';
 
 const HERO_SLIDES = [
   {
@@ -29,7 +29,7 @@ const HERO_SLIDES = [
   },
 ];
 
-export default function HeroSection() {
+export default function HeroSection({ siteSettings }: { siteSettings?: SiteSettings }) {
   const [slideIdx, setSlideIdx] = useState(0);
 
   useEffect(() => {
@@ -80,9 +80,13 @@ export default function HeroSection() {
             </h1>
 
             <p className="text-sm sm:text-base text-zinc-200 max-w-xl leading-relaxed">
-              Guided by <strong className="text-white">{CONTACT.panditName}</strong> —
-              exploring Jyotish, Prashna Kundali, Tarot, Reiki, Crystal Healing, Kodi,
-              Dowsing, and Handmade Vastu Paintings with clarity and spiritual positivity.
+              {siteSettings?.heroSubtitle || (
+                <>
+                  Guided by <strong className="text-white">{CONTACT.panditName}</strong> —
+                  exploring Jyotish, Prashna Kundali, Tarot, Reiki, Crystal Healing, Kodi,
+                  Dowsing, and Handmade Vastu Paintings with clarity and spiritual positivity.
+                </>
+              )}
             </p>
 
             <div className="text-xs font-semibold tracking-wide text-zinc-300">
@@ -105,7 +109,7 @@ export default function HeroSection() {
                 Meet {CONTACT.panditName}
               </a>
               <a
-                href={CONTACT.instagramUrl}
+                href={siteSettings?.instagramUrl || CONTACT.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -114,7 +118,7 @@ export default function HeroSection() {
                 <InstagramIcon className="w-4 h-4" />
               </a>
               <a
-                href={CONTACT.youtubeUrl}
+                href={siteSettings?.youtubeUrl || CONTACT.youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"

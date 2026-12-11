@@ -50,6 +50,48 @@ export type ServiceCategory =
   | 'Tarot & Kodi'
   | 'Reiki & Crystal Healing';
 
+export interface SiteSettings {
+  showQuickStrip: boolean;
+  showDeities: boolean;
+  showAbout: boolean;
+  showServices: boolean;
+  showPaintings: boolean;
+  showCustomRoom: boolean;
+  showStore: boolean;
+  showKnowledge: boolean;
+  showTools: boolean;
+  showTestimonials: boolean;
+  showBooking: boolean;
+  marqueeText: string;
+  heroSubtitle: string;
+  philosophyQuote: string;
+  whatsappDisplay: string;
+  instagramUrl: string;
+  youtubeUrl: string;
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  showQuickStrip: true,
+  showDeities: true,
+  showAbout: true,
+  showServices: true,
+  showPaintings: true,
+  showCustomRoom: true,
+  showStore: true,
+  showKnowledge: true,
+  showTools: true,
+  showTestimonials: true,
+  showBooking: true,
+  marqueeText: 'Astro AV Service — Align Your Energy. Balance Your Space. Transform Your Life.',
+  heroSubtitle:
+    'Guided by Pt. Ashish Bhardwaj — exploring Jyotish, Prashna Kundali, Tarot, Reiki, Crystal Healing, Kodi, Dowsing, and Handmade Vastu Paintings with clarity and spiritual positivity.',
+  philosophyQuote:
+    'We believe spirituality should encourage awareness, discipline, balance and personal growth — not fear or blind beliefs.',
+  whatsappDisplay: '+91 99588 62033',
+  instagramUrl: 'https://www.instagram.com/astroav3/',
+  youtubeUrl: 'https://www.youtube.com/@astroaashish',
+};
+
 export interface ServiceItem {
   id: string;
   title: string;
@@ -61,6 +103,7 @@ export interface ServiceItem {
   highlights: string[];
   bookingNeeds: string;
   whatsappText: string;
+  isVisible?: boolean;
 }
 
 export const SERVICES: ServiceItem[] = [
@@ -238,6 +281,7 @@ export interface RemedyProduct {
   vastuPlacement: string;
   careInstructions: string;
   whatsappText: string;
+  isVisible?: boolean;
 }
 
 export const VASTU_REMEDIES: RemedyProduct[] = [
@@ -351,6 +395,7 @@ export interface StoreItem {
   image: string;
   specs: string;
   careAndOrigin: string;
+  isVisible?: boolean;
 }
 
 export const STORE_PRODUCTS: StoreItem[] = [

@@ -17,8 +17,12 @@ import { VASTU_REMEDIES, CONTACT, buildWhatsAppUrl, type RemedyProduct } from '.
 
 export default function VastuRemediesSection({
   paintings = VASTU_REMEDIES,
+  showPaintings = true,
+  showCustomRoom = true,
 }: {
   paintings?: RemedyProduct[];
+  showPaintings?: boolean;
+  showCustomRoom?: boolean;
 }) {
   const [selectedProduct, setSelectedProduct] = useState<RemedyProduct | null>(null);
 
@@ -67,7 +71,9 @@ export default function VastuRemediesSection({
       className="py-20 sm:py-28 bg-gradient-to-b from-[#1A110C] via-[#140D09] to-[#1A110C] text-white relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
+        {/* Header & 4 Vastu Painting Product Cards */}
+        {showPaintings && (
+        <>
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -158,8 +164,11 @@ export default function VastuRemediesSection({
             </motion.div>
           ))}
         </div>
+        </>
+        )}
 
         {/* Custom Room Photo & Wall Dimensions Studio */}
+        {showCustomRoom && (
         <motion.div
           id="custom-room-art"
           initial={{ opacity: 0, y: 30 }}
@@ -318,6 +327,7 @@ export default function VastuRemediesSection({
             </form>
           </div>
         </motion.div>
+        )}
       </div>
 
       {/* Product Detail Page Modal (All 8 Required Specs) */}

@@ -69,13 +69,18 @@ const HEADER_MARQUEE_ITEMS = [
 export default function Navbar({
   cartCount = 0,
   onOpenCart,
+  marqueeText,
 }: {
   cartCount?: number;
   onOpenCart?: () => void;
+  marqueeText?: string;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const marqueeList = marqueeText
+    ? [marqueeText, ...HEADER_MARQUEE_ITEMS.slice(1)]
+    : HEADER_MARQUEE_ITEMS;
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#090605]/95 backdrop-blur-md border-b border-[#2E2019]">
@@ -85,7 +90,7 @@ export default function Navbar({
       {/* Moving Marquee Header Strip */}
       <div className="bg-[#120B08] text-[#FDE68A] text-[11px] py-1.5 border-b border-[#2E2019] overflow-hidden">
         <div className="flex w-max animate-marquee">
-          {[...HEADER_MARQUEE_ITEMS, ...HEADER_MARQUEE_ITEMS].map((txt, idx) => (
+          {[...marqueeList, ...marqueeList].map((txt, idx) => (
             <div key={idx} className="flex items-center gap-4 px-6 whitespace-nowrap font-semibold tracking-wider">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#FF9933]" />
               <span>{txt}</span>

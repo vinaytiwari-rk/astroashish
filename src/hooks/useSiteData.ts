@@ -5,9 +5,11 @@ import {
   STORE_PRODUCTS,
   SERVICES,
   TESTIMONIALS,
+  DEFAULT_SITE_SETTINGS,
   type RemedyProduct,
   type StoreItem,
   type ServiceItem,
+  type SiteSettings,
 } from '../data/astroData';
 
 export interface TestimonialItem {
@@ -23,17 +25,19 @@ export function useSiteData() {
   const [storeProducts, setStoreProducts] = useState<StoreItem[]>(STORE_PRODUCTS);
   const [services, setServices] = useState<ServiceItem[]>(SERVICES);
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(TESTIMONIALS);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!supabase) return;
     setLoading(true);
     try {
-      const [pRes, spRes, sRes, tRes] = await Promise.all([
+      const [pRes, spRes, sRes, tRes, cfgRes] = await Promise.all([
         supabase.from('paintings').select('*').order('created_at', { ascending: false }),
         supabase.from('store_products').select('*').order('created_at', { ascending: false }),
         supabase.from('services').select('*').order('created_at', { ascending: true }),
         supabase.from('testimonials').select('*').order('created_at', { ascending: false }),
+        supabase.from('site_settings').select('settings').eq('id', 'main').maybeSingle(),
       ]);
 
       if (pRes.data && pRes.data.length > 0) {
@@ -58,6 +62,7 @@ export function useSiteData() {
             whatsappText:
               r.whatsapp_text ||
               `Namaste! I want to enquire about ${r.title} from Astro AV Service.`,
+            isVisible: r.is_visible !== false,
           }))
         );
       }
@@ -73,6 +78,7 @@ export function useSiteData() {
             image: r.image,
             specs: r.specs || '',
             careAndOrigin: r.care_and_origin || '',
+            isVisible: r.is_visible !== false,
           }))
         );
       }
@@ -92,6 +98,7 @@ export function useSiteData() {
             whatsappText:
               r.whatsapp_text ||
               `Namaste! I want to book ${r.title} with Astro AV Service.`,
+            isVisible: r.is_visible !== false,
           }))
         );
       }
@@ -107,6 +114,10 @@ export function useSiteData() {
           }))
         );
       }
+
+      if (cfgRes.data && cfgRes.data.settings) {
+        setSiteSettings({ ...DEFAULT_SITE_SETTINGS, ...cfgRes.data.settings });
+      }
     } catch {
       // Keep static defaults if Supabase tables aren't initialized yet
     } finally {
@@ -118,5 +129,5 @@ export function useSiteData() {
     refresh();
   }, [refresh]);
 
-  return { paintings, storeProducts, services, testimonials, loading, refresh };
+  return { paintings, storeProducts, services, testimonials, siteSettings, loading, refresh };
 }

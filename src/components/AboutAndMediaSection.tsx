@@ -6,12 +6,18 @@ import type { TestimonialItem } from '../hooks/useSiteData';
 
 export default function AboutAndMediaSection({
   testimonials = TESTIMONIALS,
+  showAbout = true,
+  showTestimonials = true,
+  philosophyQuote,
 }: {
   testimonials?: TestimonialItem[];
+  showAbout?: boolean;
+  showTestimonials?: boolean;
+  philosophyQuote?: string;
 }) {
   return (
     <>
-      {/* Section 2: Founder's Desk & Philosophy (Single Cleanly Framed Portrait) */}
+      {showAbout && (
       <section id="about" className="py-24 lg:py-28 bg-cosmic-deep text-white border-t border-[#2E2019]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -35,7 +41,7 @@ export default function AboutAndMediaSection({
               </h2>
 
               <blockquote className="border-y border-[#2E2019] py-4 font-serif italic text-xl sm:text-2xl text-[#FDE68A] leading-relaxed">
-                “{CONTACT.philosophy}”
+                “{philosophyQuote || CONTACT.philosophy}”
               </blockquote>
 
               <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
@@ -116,8 +122,9 @@ export default function AboutAndMediaSection({
           </div>
         </div>
       </section>
+      )}
 
-      {/* Section 6: Voices of Progress (1 + 2 Asymmetric Editorial Testimonial Grid) */}
+      {showTestimonials && testimonials.length > 0 && (
       <section className="py-24 bg-cosmic-indigo text-white border-t border-[#2E2019]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-12 space-y-2">
@@ -172,6 +179,7 @@ export default function AboutAndMediaSection({
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }

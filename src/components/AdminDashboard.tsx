@@ -10,6 +10,10 @@ import {
   Database,
   CheckCircle2,
   AlertCircle,
+  Eye,
+  EyeOff,
+  Sliders,
+  Shield,
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import {
@@ -26,16 +30,32 @@ import {
   type RemedyProduct,
   type StoreItem,
   type ServiceItem,
+  type SiteSettings,
 } from '../data/astroData';
 import type { TestimonialItem } from '../hooks/useSiteData';
 
-type AdminTab = 'paintings' | 'store' | 'services' | 'testimonials';
+type AdminTab = 'paintings' | 'store' | 'services' | 'testimonials' | 'controls' | 'security';
+
+const SECTION_TOGGLES: { key: keyof SiteSettings; label: string }[] = [
+  { key: 'showQuickStrip', label: '6-Category Quick Strip' },
+  { key: 'showDeities', label: 'Sacred Deities (Shiva, Vishnu, Laxmi, Durga, Ganesh, Saraswati)' },
+  { key: 'showAbout', label: 'About Pt. Ashish & Philosophy' },
+  { key: 'showServices', label: 'Services & 12-Modality Explorer' },
+  { key: 'showPaintings', label: 'Handmade Vastu Paintings Gallery' },
+  { key: 'showCustomRoom', label: 'Custom Room Photo & Wall Dimensions Studio' },
+  { key: 'showStore', label: 'Spiritual Store & Shopping Bag' },
+  { key: 'showKnowledge', label: 'Consultation Process & Knowledge Centre' },
+  { key: 'showTools', label: 'Astrology Software Engine (Kundali, Lo Shu, Milan, Oracle)' },
+  { key: 'showTestimonials', label: 'Client Reviews / Testimonials' },
+  { key: 'showBooking', label: 'Direct WhatsApp Booking Form' },
+];
 
 export default function AdminDashboard({
   paintings,
   storeProducts,
   services,
   testimonials,
+  siteSettings,
   onRefresh,
   onExit,
 }: {
@@ -43,6 +63,7 @@ export default function AdminDashboard({
   storeProducts: StoreItem[];
   services: ServiceItem[];
   testimonials: TestimonialItem[];
+  siteSettings: SiteSettings;
   onRefresh: () => Promise<void>;
   onExit: () => void;
 }) {
@@ -95,6 +116,18 @@ export default function AdminDashboard({
   const [tTopic, setTTopic] = useState('');
   const [tQuote, setTQuote] = useState('');
 
+  // Website Controls State
+  const [cfg, setCfg] = useState<SiteSettings>(siteSettings);
+
+  // Account Security State
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+
+  useEffect(() => {
+    setCfg(siteSettings);
+  }, [siteSettings]);
+
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getUser().then(({ data }) => {
@@ -142,6 +175,25 @@ export default function AdminDashboard({
     }
   };
 
+  const toggleVisibility = async (table: string, id: string, currentVisible?: boolean) => {
+    if (!supabase) return;
+    setBusy(true);
+    const nextVisible = currentVisible === false;
+    const { error } = await supabase
+      .from(table)
+      .update({ is_visible: nextVisible })
+      .eq('id', id);
+    await onRefresh();
+    setBusy(false);
+    setStatusMsg(
+      error
+        ? `Error: ${error.message}`
+        : nextVisible
+          ? 'Item is now visible on website.'
+          : 'Item hidden from website (not deleted).'
+    );
+  };
+
   const handleSeedDefaults = async () => {
     if (!supabase) return;
     setBusy(true);
@@ -166,6 +218,7 @@ export default function AdminDashboard({
           vastu_placement: p.vastuPlacement,
           care_instructions: p.careInstructions,
           whatsapp_text: p.whatsappText,
+          is_visible: true,
         }))
       );
       await supabase.from('store_products').upsert(
@@ -178,6 +231,7 @@ export default function AdminDashboard({
           image: sp.image,
           specs: sp.specs,
           care_and_origin: sp.careAndOrigin,
+          is_visible: true,
         }))
       );
       await supabase.from('services').upsert(
@@ -192,9 +246,11 @@ export default function AdminDashboard({
           highlights: s.highlights,
           booking_needs: s.bookingNeeds,
           whatsapp_text: s.whatsappText,
+          is_visible: true,
         }))
       );
       await supabase.from('testimonials').insert(TESTIMONIALS);
+      await supabase.from('site_settings').upsert({ id: 'main', settings: cfg });
       await onRefresh();
       setStatusMsg('Default website data synced to Supabase!');
     } catch (err) {
@@ -228,6 +284,7 @@ export default function AdminDashboard({
       vastu_placement: pPlacement,
       care_instructions: pCare,
       whatsapp_text: `Namaste! I want to enquire about ${pTitle} from Astro AV Service.`,
+      is_visible: true,
     });
     setBusy(false);
     if (error) {
@@ -268,6 +325,7 @@ export default function AdminDashboard({
       image: sImage || '/images/product-gemstone-bracelet.jpg',
       specs: sSpecs,
       care_and_origin: sCare,
+      is_visible: true,
     });
     setBusy(false);
     if (error) {
@@ -299,6 +357,7 @@ export default function AdminDashboard({
       highlights: ['1-on-1 Session', 'Practical Remedies', 'Confidential'],
       booking_needs: svNeeds,
       whatsapp_text: `Namaste! I want to book ${svTitle} with Astro AV Service.`,
+      is_visible: true,
     });
     setBusy(false);
     if (error) {
@@ -336,6 +395,57 @@ export default function AdminDashboard({
     }
   };
 
+  const saveSiteControls = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    const { error } = await supabase
+      .from('site_settings')
+      .upsert({ id: 'main', settings: cfg, updated_at: new Date().toISOString() });
+    await onRefresh();
+    setBusy(false);
+    setStatusMsg(error ? `Error: ${error.message}` : 'Website Controls & Visibility saved live!');
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    if (newPassword.length < 6) {
+      setStatusMsg('Password must be at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setStatusMsg('Passwords do not match.');
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setBusy(false);
+    if (error) {
+      setStatusMsg(`Password error: ${error.message}`);
+    } else {
+      setNewPassword('');
+      setConfirmPassword('');
+      setStatusMsg('Admin password updated successfully!');
+    }
+  };
+
+  const handleUpdateEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !newAdminEmail) return;
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ email: newAdminEmail });
+    setBusy(false);
+    if (error) {
+      setStatusMsg(`Email error: ${error.message}`);
+    } else {
+      setStatusMsg(
+        `Confirmation link sent to ${newAdminEmail}. Click it to complete the email change.`
+      );
+      setNewAdminEmail('');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#090605] text-white p-4 sm:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
@@ -348,7 +458,9 @@ export default function AdminDashboard({
                 Astro AV Service — Admin Studio
               </h1>
               <p className="text-xs text-zinc-400">
-                Add, edit, delete paintings, store products, services &amp; reviews
+                {userEmail
+                  ? `Signed in as ${userEmail}`
+                  : 'Add, edit, hide, or delete website content'}
               </p>
             </div>
           </div>
@@ -375,36 +487,19 @@ export default function AdminDashboard({
           </div>
         </div>
 
-        {/* Setup Warning if VITE_SUPABASE_ANON_KEY not yet added */}
         {!isSupabaseConfigured && (
           <div className="rounded-2xl bg-[#1F140E] border border-[#FF9933]/50 p-6 space-y-3">
             <div className="flex items-center gap-2 text-[#FF9933] font-bold">
               <AlertCircle className="w-5 h-5" />
-              Supabase Anon Key Needed to Activate Live Admin
+              Supabase Anon Key Needed
             </div>
-            <p className="text-sm text-zinc-300 leading-relaxed">
-              Your Supabase URL (<code>{SUPABASE_URL}</code>) is already wired in. To
-              enable live login &amp; uploads:
+            <p className="text-sm text-zinc-300">
+              Add <code>VITE_SUPABASE_ANON_KEY</code> (from <code>{SUPABASE_URL}</code>) in
+              Vercel Environment Variables and redeploy.
             </p>
-            <ol className="list-decimal list-inside text-xs sm:text-sm text-zinc-300 space-y-1">
-              <li>
-                Run <code>supabase_setup.sql</code> in your Supabase{' '}
-                <strong>SQL Editor</strong>.
-              </li>
-              <li>
-                Create an admin user in Supabase <strong>Authentication → Users</strong>.
-              </li>
-              <li>
-                Copy your <strong>anon / publishable key</strong> from Supabase{' '}
-                <strong>Project Settings → API</strong> and add{' '}
-                <code>VITE_SUPABASE_ANON_KEY</code> in Vercel Environment Variables (and{' '}
-                <code>.env.local</code> for local testing).
-              </li>
-            </ol>
           </div>
         )}
 
-        {/* Login Screen */}
         {isSupabaseConfigured && !userEmail && (
           <form
             onSubmit={handleLogin}
@@ -450,7 +545,6 @@ export default function AdminDashboard({
           </form>
         )}
 
-        {/* Authenticated Admin Controls */}
         {isSupabaseConfigured && userEmail && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -461,6 +555,8 @@ export default function AdminDashboard({
                     ['store', `Spiritual Store (${storeProducts.length})`],
                     ['services', `Services (${services.length})`],
                     ['testimonials', `Reviews (${testimonials.length})`],
+                    ['controls', 'Website Controls'],
+                    ['security', 'Account & Security'],
                   ] as const
                 ).map(([key, label]) => (
                   <button
@@ -470,7 +566,7 @@ export default function AdminDashboard({
                     className={`px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${
                       tab === key
                         ? 'bg-[#FF9933] text-[#090605]'
-                        : 'bg-[#140D09] text-zinc-300 border border-[#2E2019]'
+                        : 'bg-[#140D09] text-zinc-300 border border-[#2E2019] hover:border-[#FF9933]/50'
                     }`}
                   >
                     {label}
@@ -485,14 +581,14 @@ export default function AdminDashboard({
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F140E] border border-[#FF9933]/40 text-xs font-bold text-[#FDE68A] hover:bg-[#2E2019] cursor-pointer"
               >
                 <Database className="w-4 h-4 text-[#FF9933]" />
-                Sync Default Data to Supabase
+                Sync Default Data
               </button>
             </div>
 
             {statusMsg && (
               <div className="flex items-center gap-2 text-xs font-semibold text-[#2ED573] bg-[#140D09] border border-[#2ED573]/40 rounded-xl px-4 py-3">
-                <CheckCircle2 className="w-4 h-4" />
-                {statusMsg}
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{statusMsg}</span>
               </div>
             )}
 
@@ -562,14 +658,14 @@ export default function AdminDashboard({
                     required
                     value={pPrice}
                     onChange={(e) => setPPrice(e.target.value)}
-                    placeholder="Price (e.g. ₹5,999 Unframed • ₹7,499 Framed)"
+                    placeholder="Price"
                     className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
                   />
                   <input
                     type="text"
                     value={pMedium}
                     onChange={(e) => setPMedium(e.target.value)}
-                    placeholder="Medium (Acrylic / Canvas / Mixed Media)"
+                    placeholder="Medium"
                     className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
                   />
                   <input
@@ -626,56 +722,69 @@ export default function AdminDashboard({
                 </form>
 
                 <div className="lg:col-span-7 space-y-3">
-                  {paintings.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center gap-4 bg-[#140D09] border border-[#2E2019] rounded-2xl p-4"
-                    >
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="w-20 h-20 rounded-xl object-cover shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="font-serif font-bold text-base text-white truncate">
-                          {item.title}
+                  {paintings.map((item) => {
+                    const visible = item.isVisible !== false;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`flex items-center gap-4 bg-[#140D09] border rounded-2xl p-4 ${
+                          visible ? 'border-[#2E2019]' : 'border-zinc-700 opacity-60'
+                        }`}
+                      >
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-20 h-20 rounded-xl object-cover shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="font-serif font-bold text-base text-white truncate">
+                            {item.title} {!visible && <span className="text-xs text-amber-400">(Hidden)</span>}
+                          </div>
+                          <div className="text-xs text-[#FF9933] font-semibold">{item.price}</div>
+                          <div className="text-[11px] text-zinc-400">{item.direction}</div>
                         </div>
-                        <div className="text-xs text-[#FF9933] font-semibold">{item.price}</div>
-                        <div className="text-[11px] text-zinc-400">{item.direction}</div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            title={visible ? 'Hide from website' : 'Show on website'}
+                            onClick={() => toggleVisibility('paintings', item.id, item.isVisible)}
+                            className="p-2 rounded-lg bg-[#1F140E] text-zinc-200 hover:border-[#FF9933] cursor-pointer"
+                          >
+                            {visible ? <Eye className="w-4 h-4 text-[#2ED573]" /> : <EyeOff className="w-4 h-4 text-zinc-400" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPEditId(item.id);
+                              setPTitle(item.title);
+                              setPSubtitle(item.subtitle);
+                              setPCategory(item.category);
+                              setPDirection(item.direction);
+                              setPImage(item.image);
+                              setPMedium(item.medium);
+                              setPSize(item.sizeOrientation);
+                              setPPrice(item.price);
+                              setPFrame(item.frameOption);
+                              setPCustom(item.customization);
+                              setPPlacement(item.vastuPlacement);
+                              setPCare(item.careInstructions);
+                              setPBenefit(item.benefit);
+                            }}
+                            className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] hover:bg-[#FF9933] hover:text-[#090605] cursor-pointer"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem('paintings', item.id)}
+                            className="p-2 rounded-lg bg-red-950/60 text-red-300 hover:bg-red-800 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPEditId(item.id);
-                            setPTitle(item.title);
-                            setPSubtitle(item.subtitle);
-                            setPCategory(item.category);
-                            setPDirection(item.direction);
-                            setPImage(item.image);
-                            setPMedium(item.medium);
-                            setPSize(item.sizeOrientation);
-                            setPPrice(item.price);
-                            setPFrame(item.frameOption);
-                            setPCustom(item.customization);
-                            setPPlacement(item.vastuPlacement);
-                            setPCare(item.careInstructions);
-                            setPBenefit(item.benefit);
-                          }}
-                          className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] hover:bg-[#FF9933] hover:text-[#090605] cursor-pointer"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteItem('paintings', item.id)}
-                          className="p-2 rounded-lg bg-red-950/60 text-red-300 hover:bg-red-800 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -731,14 +840,14 @@ export default function AdminDashboard({
                     required
                     value={sPrice}
                     onChange={(e) => setSPrice(e.target.value)}
-                    placeholder="Price in INR (e.g. 1499)"
+                    placeholder="Price in INR"
                     className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
                   />
                   <input
                     type="text"
                     value={sSpecs}
                     onChange={(e) => setSSpecs(e.target.value)}
-                    placeholder="Specs (bead size, material, dimensions)"
+                    placeholder="Specs"
                     className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
                   />
                   <textarea
@@ -758,50 +867,63 @@ export default function AdminDashboard({
                 </form>
 
                 <div className="lg:col-span-7 space-y-3">
-                  {storeProducts.map((sp) => (
-                    <div
-                      key={sp.id}
-                      className="flex items-center gap-4 bg-[#140D09] border border-[#2E2019] rounded-2xl p-4"
-                    >
-                      <img
-                        src={sp.image}
-                        alt={sp.name}
-                        className="w-16 h-16 rounded-xl object-cover shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="font-serif font-bold text-sm text-white truncate">
-                          {sp.name}
+                  {storeProducts.map((sp) => {
+                    const visible = sp.isVisible !== false;
+                    return (
+                      <div
+                        key={sp.id}
+                        className={`flex items-center gap-4 bg-[#140D09] border rounded-2xl p-4 ${
+                          visible ? 'border-[#2E2019]' : 'border-zinc-700 opacity-60'
+                        }`}
+                      >
+                        <img
+                          src={sp.image}
+                          alt={sp.name}
+                          className="w-16 h-16 rounded-xl object-cover shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="font-serif font-bold text-sm text-white truncate">
+                            {sp.name} {!visible && <span className="text-xs text-amber-400">(Hidden)</span>}
+                          </div>
+                          <div className="text-xs text-[#FF9933] font-bold">
+                            {sp.priceFormatted} • {sp.collection}
+                          </div>
                         </div>
-                        <div className="text-xs text-[#FF9933] font-bold">
-                          {sp.priceFormatted} • {sp.collection}
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            title={visible ? 'Hide from store' : 'Show in store'}
+                            onClick={() => toggleVisibility('store_products', sp.id, sp.isVisible)}
+                            className="p-2 rounded-lg bg-[#1F140E] cursor-pointer"
+                          >
+                            {visible ? <Eye className="w-4 h-4 text-[#2ED573]" /> : <EyeOff className="w-4 h-4 text-zinc-400" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSEditId(sp.id);
+                              setSName(sp.name);
+                              setSCollection(sp.collection);
+                              setSPrice(String(sp.price));
+                              setSImage(sp.image);
+                              setSSpecs(sp.specs);
+                              setSCare(sp.careAndOrigin);
+                            }}
+                            className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] cursor-pointer"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem('store_products', sp.id)}
+                            className="p-2 rounded-lg bg-red-950/60 text-red-300 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSEditId(sp.id);
-                            setSName(sp.name);
-                            setSCollection(sp.collection);
-                            setSPrice(String(sp.price));
-                            setSImage(sp.image);
-                            setSSpecs(sp.specs);
-                            setSCare(sp.careAndOrigin);
-                          }}
-                          className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] cursor-pointer"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteItem('store_products', sp.id)}
-                          className="p-2 rounded-lg bg-red-950/60 text-red-300 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -874,44 +996,57 @@ export default function AdminDashboard({
                 </form>
 
                 <div className="lg:col-span-7 space-y-2.5">
-                  {services.map((s) => (
-                    <div
-                      key={s.id}
-                      className="flex items-center justify-between gap-4 bg-[#140D09] border border-[#2E2019] rounded-xl p-4"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-serif font-bold text-base text-white truncate">
-                          {s.title}
+                  {services.map((s) => {
+                    const visible = s.isVisible !== false;
+                    return (
+                      <div
+                        key={s.id}
+                        className={`flex items-center justify-between gap-4 bg-[#140D09] border rounded-xl p-4 ${
+                          visible ? 'border-[#2E2019]' : 'border-zinc-700 opacity-60'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="font-serif font-bold text-base text-white truncate">
+                            {s.title} {!visible && <span className="text-xs text-amber-400">(Hidden)</span>}
+                          </div>
+                          <div className="text-xs text-zinc-400">{s.categoryGroup}</div>
                         </div>
-                        <div className="text-xs text-zinc-400">{s.categoryGroup}</div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            title={visible ? 'Hide service' : 'Show service'}
+                            onClick={() => toggleVisibility('services', s.id, s.isVisible)}
+                            className="p-2 rounded-lg bg-[#1F140E] cursor-pointer"
+                          >
+                            {visible ? <Eye className="w-4 h-4 text-[#2ED573]" /> : <EyeOff className="w-4 h-4 text-zinc-400" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSvEditId(s.id);
+                              setSvTitle(s.title);
+                              setSvHindi(s.hindiTag);
+                              setSvBadge(s.badge);
+                              setSvGroup(s.categoryGroup);
+                              setSvImage(s.image);
+                              setSvDesc(s.description);
+                              setSvNeeds(s.bookingNeeds);
+                            }}
+                            className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] cursor-pointer"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem('services', s.id)}
+                            className="p-2 rounded-lg bg-red-950/60 text-red-300 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSvEditId(s.id);
-                            setSvTitle(s.title);
-                            setSvHindi(s.hindiTag);
-                            setSvBadge(s.badge);
-                            setSvGroup(s.categoryGroup);
-                            setSvImage(s.image);
-                            setSvDesc(s.description);
-                            setSvNeeds(s.bookingNeeds);
-                          }}
-                          className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] cursor-pointer"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteItem('services', s.id)}
-                          className="p-2 rounded-lg bg-red-950/60 text-red-300 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -945,7 +1080,7 @@ export default function AdminDashboard({
                     type="text"
                     value={tTopic}
                     onChange={(e) => setTTopic(e.target.value)}
-                    placeholder="Topic (e.g. Vastu Painting)"
+                    placeholder="Topic"
                     className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
                   />
                   <textarea
@@ -989,6 +1124,203 @@ export default function AdminDashboard({
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* TAB 5: WEBSITE CONTROLS (SHOW/HIDE SECTIONS & EDIT TEXT/LINKS) */}
+            {tab === 'controls' && (
+              <form
+                onSubmit={saveSiteControls}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+              >
+                <div className="lg:col-span-6 bg-[#140D09] border border-[#2E2019] rounded-2xl p-6 space-y-3">
+                  <div className="flex items-center gap-2 text-[#FDE68A] font-serif text-xl font-bold mb-2">
+                    <Sliders className="w-5 h-5 text-[#FF9933]" />
+                    Show / Hide Website Sections
+                  </div>
+                  {SECTION_TOGGLES.map((item) => {
+                    const checked = Boolean(cfg[item.key]);
+                    return (
+                      <label
+                        key={item.key}
+                        className="flex items-center justify-between gap-4 p-3 rounded-xl bg-[#090605] border border-[#2E2019] cursor-pointer"
+                      >
+                        <span className="text-xs sm:text-sm font-medium text-zinc-200">
+                          {item.label}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) =>
+                            setCfg((prev) => ({ ...prev, [item.key]: e.target.checked }))
+                          }
+                          className="w-5 h-5 accent-[#FF9933] cursor-pointer"
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+
+                <div className="lg:col-span-6 bg-[#140D09] border border-[#2E2019] rounded-2xl p-6 space-y-4">
+                  <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
+                    Edit Website Text &amp; Links
+                  </h2>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      Header Marquee Text
+                    </label>
+                    <input
+                      type="text"
+                      value={cfg.marqueeText}
+                      onChange={(e) => setCfg({ ...cfg, marqueeText: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      Hero Description
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={cfg.heroSubtitle}
+                      onChange={(e) => setCfg({ ...cfg, heroSubtitle: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      Philosophy Quote
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={cfg.philosophyQuote}
+                      onChange={(e) => setCfg({ ...cfg, philosophyQuote: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-zinc-300 mb-1">
+                        WhatsApp Display Number
+                      </label>
+                      <input
+                        type="text"
+                        value={cfg.whatsappDisplay}
+                        onChange={(e) => setCfg({ ...cfg, whatsappDisplay: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-zinc-300 mb-1">
+                        Instagram URL
+                      </label>
+                      <input
+                        type="url"
+                        value={cfg.instagramUrl}
+                        onChange={(e) => setCfg({ ...cfg, instagramUrl: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      YouTube Channel URL
+                    </label>
+                    <input
+                      type="url"
+                      value={cfg.youtubeUrl}
+                      onChange={(e) => setCfg({ ...cfg, youtubeUrl: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full py-3.5 rounded-xl bg-[#FF9933] hover:bg-[#FFB35C] text-[#090605] font-bold text-sm cursor-pointer"
+                  >
+                    Save Website Controls Live
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* TAB 6: ACCOUNT & SECURITY (CHANGE PASSWORD / EMAIL) */}
+            {tab === 'security' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <form
+                  onSubmit={handleUpdatePassword}
+                  className="bg-[#140D09] border border-[#2E2019] rounded-2xl p-6 space-y-4"
+                >
+                  <div className="flex items-center gap-2 font-serif text-xl font-bold text-[#FDE68A]">
+                    <Shield className="w-5 h-5 text-[#FF9933]" />
+                    Change Admin Password
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      New Password (min 6 chars)
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      Confirm New Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full py-3 rounded-xl bg-[#FF9933] hover:bg-[#FFB35C] text-[#090605] font-bold text-sm cursor-pointer"
+                  >
+                    Update Password
+                  </button>
+                </form>
+
+                <form
+                  onSubmit={handleUpdateEmail}
+                  className="bg-[#140D09] border border-[#2E2019] rounded-2xl p-6 space-y-4"
+                >
+                  <div className="flex items-center gap-2 font-serif text-xl font-bold text-[#FDE68A]">
+                    <Lock className="w-5 h-5 text-[#FF9933]" />
+                    Change Admin Email (User ID)
+                  </div>
+                  <p className="text-xs text-zinc-400">
+                    Current Email: <strong className="text-white">{userEmail}</strong>
+                  </p>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      New Admin Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={newAdminEmail}
+                      onChange={(e) => setNewAdminEmail(e.target.value)}
+                      placeholder="newadmin@astroav.com"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full py-3 rounded-xl bg-[#1F140E] border border-[#FF9933]/50 hover:bg-[#FF9933] hover:text-[#090605] text-[#FDE68A] font-bold text-sm transition-colors cursor-pointer"
+                  >
+                    Send Email Change Confirmation
+                  </button>
+                </form>
               </div>
             )}
           </>
