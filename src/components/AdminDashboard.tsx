@@ -32,9 +32,17 @@ import {
   type ServiceItem,
   type SiteSettings,
 } from '../data/astroData';
-import type { TestimonialItem } from '../hooks/useSiteData';
+import type { TestimonialItem, GalleryPhoto, SocialPostItem } from '../hooks/useSiteData';
 
-type AdminTab = 'paintings' | 'store' | 'services' | 'testimonials' | 'controls' | 'security';
+type AdminTab =
+  | 'paintings'
+  | 'store'
+  | 'services'
+  | 'testimonials'
+  | 'gallery'
+  | 'social'
+  | 'controls'
+  | 'security';
 
 const SECTION_TOGGLES: { key: keyof SiteSettings; label: string }[] = [
   { key: 'showQuickStrip', label: '6-Category Quick Strip' },
@@ -44,6 +52,8 @@ const SECTION_TOGGLES: { key: keyof SiteSettings; label: string }[] = [
   { key: 'showPaintings', label: 'Handmade Vastu Paintings Gallery' },
   { key: 'showCustomRoom', label: 'Custom Room Photo & Wall Dimensions Studio' },
   { key: 'showStore', label: 'Spiritual Store & Shopping Bag' },
+  { key: 'showGallery', label: 'Photo Gallery (with Captions)' },
+  { key: 'showSocialFeed', label: 'Live YouTube & Instagram Feed (In-Page Player)' },
   { key: 'showKnowledge', label: 'Consultation Process & Knowledge Centre' },
   { key: 'showTools', label: 'Astrology Software Engine (Kundali, Lo Shu, Milan, Oracle)' },
   { key: 'showTestimonials', label: 'Client Reviews / Testimonials' },
@@ -55,6 +65,8 @@ export default function AdminDashboard({
   storeProducts,
   services,
   testimonials,
+  galleryPhotos,
+  socialPosts,
   siteSettings,
   onRefresh,
   onExit,
@@ -63,6 +75,8 @@ export default function AdminDashboard({
   storeProducts: StoreItem[];
   services: ServiceItem[];
   testimonials: TestimonialItem[];
+  galleryPhotos: GalleryPhoto[];
+  socialPosts: SocialPostItem[];
   siteSettings: SiteSettings;
   onRefresh: () => Promise<void>;
   onExit: () => void;
@@ -115,6 +129,16 @@ export default function AdminDashboard({
   const [tCity, setTCity] = useState('');
   const [tTopic, setTTopic] = useState('');
   const [tQuote, setTQuote] = useState('');
+
+  // Gallery Form State
+  const [gImage, setGImage] = useState('');
+  const [gCaption, setGCaption] = useState('');
+  const [gCategory, setGCategory] = useState('Studio & Events');
+
+  // Social Feed Form State
+  const [smPlatform, setSmPlatform] = useState<'youtube' | 'instagram'>('youtube');
+  const [smTitle, setSmTitle] = useState('');
+  const [smUrl, setSmUrl] = useState('');
 
   // Website Controls State
   const [cfg, setCfg] = useState<SiteSettings>(siteSettings);
@@ -395,6 +419,48 @@ export default function AdminDashboard({
     }
   };
 
+  const saveGalleryPhoto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !gImage) return;
+    setBusy(true);
+    const { error } = await supabase.from('gallery_photos').insert({
+      image: gImage,
+      caption: gCaption,
+      category: gCategory,
+      is_visible: true,
+    });
+    setBusy(false);
+    if (error) {
+      setStatusMsg(`Gallery error: ${error.message}`);
+    } else {
+      setGImage('');
+      setGCaption('');
+      await onRefresh();
+      setStatusMsg('Gallery photo published live!');
+    }
+  };
+
+  const saveSocialPost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !smUrl) return;
+    setBusy(true);
+    const { error } = await supabase.from('social_posts').insert({
+      platform: smPlatform,
+      title: smTitle,
+      url: smUrl,
+      is_visible: true,
+    });
+    setBusy(false);
+    if (error) {
+      setStatusMsg(`Feed error: ${error.message}`);
+    } else {
+      setSmTitle('');
+      setSmUrl('');
+      await onRefresh();
+      setStatusMsg('Added to Live YouTube/Instagram Feed!');
+    }
+  };
+
   const saveSiteControls = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
@@ -554,6 +620,8 @@ export default function AdminDashboard({
                     ['paintings', `Vastu Paintings (${paintings.length})`],
                     ['store', `Spiritual Store (${storeProducts.length})`],
                     ['services', `Services (${services.length})`],
+                    ['gallery', `Gallery (${galleryPhotos.length})`],
+                    ['social', `YouTube & IG (${socialPosts.length})`],
                     ['testimonials', `Reviews (${testimonials.length})`],
                     ['controls', 'Website Controls'],
                     ['security', 'Account & Security'],
@@ -1127,6 +1195,182 @@ export default function AdminDashboard({
               </div>
             )}
 
+            {/* TAB: GALLERY MANAGER */}
+            {tab === 'gallery' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form
+                  onSubmit={saveGalleryPhoto}
+                  className="lg:col-span-5 bg-[#140D09] border border-[#2E2019] rounded-2xl p-6 space-y-3"
+                >
+                  <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
+                    Add Photo to Gallery (with Caption)
+                  </h2>
+                  <label className="block cursor-pointer rounded-xl border border-dashed border-[#FF9933]/60 bg-[#090605] p-4 text-center text-xs text-[#FDE68A]">
+                    <Upload className="w-5 h-5 mx-auto mb-1 text-[#FF9933]" />
+                    <span>Upload Photo from Phone / PC</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleFileUpload(e, setGImage, 'gallery')}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={gImage}
+                    onChange={(e) => setGImage(e.target.value)}
+                    placeholder="Or paste Image URL *"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    value={gCategory}
+                    onChange={(e) => setGCategory(e.target.value)}
+                    placeholder="Category (e.g. Puja, Event, Studio)"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                  />
+                  <textarea
+                    rows={3}
+                    required
+                    value={gCaption}
+                    onChange={(e) => setGCaption(e.target.value)}
+                    placeholder="Write Photo Caption *"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-sm text-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full py-3 rounded-xl bg-[#FF9933] text-[#090605] font-bold text-sm cursor-pointer"
+                  >
+                    Publish Photo to Gallery
+                  </button>
+                </form>
+
+                <div className="lg:col-span-7 space-y-3">
+                  {galleryPhotos.map((g) => {
+                    const visible = g.isVisible !== false;
+                    const isDefault = g.id.startsWith('default-');
+                    return (
+                      <div
+                        key={g.id}
+                        className="flex items-center gap-4 bg-[#140D09] border border-[#2E2019] rounded-2xl p-4"
+                      >
+                        <img
+                          src={g.image}
+                          alt={g.caption}
+                          className="w-20 h-20 rounded-xl object-cover shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF9933]">
+                            {g.category}
+                          </span>
+                          <p className="text-xs sm:text-sm text-white line-clamp-2">{g.caption}</p>
+                        </div>
+                        {!isDefault && (
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleVisibility('gallery_photos', g.id, g.isVisible)}
+                              className="p-2 rounded-lg bg-[#1F140E] cursor-pointer"
+                            >
+                              {visible ? (
+                                <Eye className="w-4 h-4 text-[#2ED573]" />
+                              ) : (
+                                <EyeOff className="w-4 h-4 text-zinc-400" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteItem('gallery_photos', g.id)}
+                              className="p-2 rounded-lg bg-red-950/60 text-red-300 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* TAB: YOUTUBE & INSTAGRAM LIVE FEED */}
+            {tab === 'social' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form
+                  onSubmit={saveSocialPost}
+                  className="lg:col-span-5 bg-[#140D09] border border-[#2E2019] rounded-2xl p-6 space-y-3"
+                >
+                  <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
+                    Add YouTube Video or Instagram Reel/Post
+                  </h2>
+                  <p className="text-xs text-zinc-400">
+                    Videos &amp; Reels added here play directly inside the website. (For
+                    automatic YouTube RSS updates, also paste your Channel ID in Website
+                    Controls.)
+                  </p>
+                  <select
+                    value={smPlatform}
+                    onChange={(e) => setSmPlatform(e.target.value as 'youtube' | 'instagram')}
+                    className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                  >
+                    <option value="youtube">YouTube Video / Short</option>
+                    <option value="instagram">Instagram Post / Reel</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={smTitle}
+                    onChange={(e) => setSmTitle(e.target.value)}
+                    placeholder="Title / Caption"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-sm text-white"
+                  />
+                  <input
+                    type="url"
+                    required
+                    value={smUrl}
+                    onChange={(e) => setSmUrl(e.target.value)}
+                    placeholder="Paste YouTube or Instagram URL *"
+                    className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full py-3 rounded-xl bg-[#FF9933] text-[#090605] font-bold text-sm cursor-pointer"
+                  >
+                    Add to Live Website Player
+                  </button>
+                </form>
+
+                <div className="lg:col-span-7 space-y-3">
+                  {socialPosts.map((sp) => (
+                    <div
+                      key={sp.id}
+                      className="flex items-center justify-between gap-4 bg-[#140D09] border border-[#2E2019] rounded-xl p-4"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF9933]">
+                          {sp.platform}
+                        </span>
+                        <div className="font-bold text-sm text-white truncate">
+                          {sp.title || sp.url}
+                        </div>
+                        <div className="text-xs text-zinc-400 truncate">{sp.url}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteItem('social_posts', sp.id)}
+                        className="p-2 rounded-lg bg-red-950/60 text-red-300 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* TAB 5: WEBSITE CONTROLS (SHOW/HIDE SECTIONS & EDIT TEXT/LINKS) */}
             {tab === 'controls' && (
               <form
@@ -1163,8 +1407,63 @@ export default function AdminDashboard({
 
                 <div className="lg:col-span-6 bg-[#140D09] border border-[#2E2019] rounded-2xl p-6 space-y-4">
                   <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
-                    Edit Website Text &amp; Links
+                    Guruji Photo, Text &amp; Live Feed Settings
                   </h2>
+
+                  {/* Upload Guruji's Own Profile Photo */}
+                  <div className="rounded-xl bg-[#090605] border border-[#2E2019] p-4 flex items-center gap-4">
+                    <img
+                      src={cfg.gurujiPhotoUrl || '/images/pt-ashish-namaste.jpg'}
+                      alt="Guruji Portrait"
+                      className="w-16 h-20 rounded-lg object-cover object-top border border-[#FF9933]/40 shrink-0"
+                    />
+                    <div className="flex-1 space-y-2">
+                      <div className="text-xs font-bold text-[#FDE68A]">
+                        Pt. Ashish Bhardwaj Profile Photo
+                      </div>
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF9933] text-[#090605] text-xs font-bold cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        Change Guruji Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) =>
+                            handleFileUpload(
+                              e,
+                              (url) => setCfg((prev) => ({ ...prev, gurujiPhotoUrl: url })),
+                              'guruji'
+                            )
+                          }
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      YouTube Channel ID / RSS URL (for Auto-Updating RSS Feed)
+                    </label>
+                    <input
+                      type="text"
+                      value={cfg.youtubeChannelId}
+                      onChange={(e) => setCfg({ ...cfg, youtubeChannelId: e.target.value })}
+                      placeholder="e.g. UCxxxxxxxxxxxxxxxxxxxxxx"
+                      className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-300 mb-1">
+                      Instagram RSS / JSON Feed URL (Optional Auto-Feed)
+                    </label>
+                    <input
+                      type="url"
+                      value={cfg.instagramFeedUrl}
+                      onChange={(e) => setCfg({ ...cfg, instagramFeedUrl: e.target.value })}
+                      placeholder="https://rss.app/feeds/..."
+                      className="w-full px-3 py-2 rounded-lg bg-[#090605] border border-[#2E2019] text-xs text-white"
+                    />
+                  </div>
                   <div>
                     <label className="block text-xs font-bold text-zinc-300 mb-1">
                       Header Marquee Text

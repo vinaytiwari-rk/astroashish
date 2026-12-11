@@ -20,11 +20,53 @@ export interface TestimonialItem {
   quote: string;
 }
 
+export interface GalleryPhoto {
+  id: string;
+  image: string;
+  caption: string;
+  category: string;
+  isVisible?: boolean;
+}
+
+export interface SocialPostItem {
+  id: string;
+  platform: 'youtube' | 'instagram';
+  title: string;
+  url: string;
+  isVisible?: boolean;
+}
+
+const DEFAULT_GALLERY: GalleryPhoto[] = [
+  {
+    id: 'default-g-1',
+    image: '/images/pt-ashish-namaste.jpg',
+    caption: 'Pt. Ashish Bhardwaj — Vedic Astrology & Spiritual Consultation',
+    category: 'Guruji',
+    isVisible: true,
+  },
+  {
+    id: 'default-g-2',
+    image: '/images/pt-ashish-candid-1.jpg',
+    caption: 'Festive Blessings & Positive Energy at Astro AV Service Studio',
+    category: 'Studio',
+    isVisible: true,
+  },
+  {
+    id: 'default-g-3',
+    image: '/images/pt-ashish-candid-2.jpg',
+    caption: 'Live Kundali, Tarot & Vastu Guidance Session',
+    category: 'Consultation',
+    isVisible: true,
+  },
+];
+
 export function useSiteData() {
   const [paintings, setPaintings] = useState<RemedyProduct[]>(VASTU_REMEDIES);
   const [storeProducts, setStoreProducts] = useState<StoreItem[]>(STORE_PRODUCTS);
   const [services, setServices] = useState<ServiceItem[]>(SERVICES);
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>(TESTIMONIALS);
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>(DEFAULT_GALLERY);
+  const [socialPosts, setSocialPosts] = useState<SocialPostItem[]>([]);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [loading, setLoading] = useState(false);
 
@@ -32,11 +74,13 @@ export function useSiteData() {
     if (!supabase) return;
     setLoading(true);
     try {
-      const [pRes, spRes, sRes, tRes, cfgRes] = await Promise.all([
+      const [pRes, spRes, sRes, tRes, gRes, smRes, cfgRes] = await Promise.all([
         supabase.from('paintings').select('*').order('created_at', { ascending: false }),
         supabase.from('store_products').select('*').order('created_at', { ascending: false }),
         supabase.from('services').select('*').order('created_at', { ascending: true }),
         supabase.from('testimonials').select('*').order('created_at', { ascending: false }),
+        supabase.from('gallery_photos').select('*').order('created_at', { ascending: false }),
+        supabase.from('social_posts').select('*').order('created_at', { ascending: false }),
         supabase.from('site_settings').select('settings').eq('id', 'main').maybeSingle(),
       ]);
 
@@ -115,6 +159,30 @@ export function useSiteData() {
         );
       }
 
+      if (gRes.data && gRes.data.length > 0) {
+        setGalleryPhotos(
+          gRes.data.map((r) => ({
+            id: r.id,
+            image: r.image,
+            caption: r.caption || '',
+            category: r.category || 'Gallery',
+            isVisible: r.is_visible !== false,
+          }))
+        );
+      }
+
+      if (smRes.data && smRes.data.length > 0) {
+        setSocialPosts(
+          smRes.data.map((r) => ({
+            id: r.id,
+            platform: r.platform === 'instagram' ? 'instagram' : 'youtube',
+            title: r.title || '',
+            url: r.url,
+            isVisible: r.is_visible !== false,
+          }))
+        );
+      }
+
       if (cfgRes.data && cfgRes.data.settings) {
         setSiteSettings({ ...DEFAULT_SITE_SETTINGS, ...cfgRes.data.settings });
       }
@@ -129,5 +197,15 @@ export function useSiteData() {
     refresh();
   }, [refresh]);
 
-  return { paintings, storeProducts, services, testimonials, siteSettings, loading, refresh };
+  return {
+    paintings,
+    storeProducts,
+    services,
+    testimonials,
+    galleryPhotos,
+    socialPosts,
+    siteSettings,
+    loading,
+    refresh,
+  };
 }

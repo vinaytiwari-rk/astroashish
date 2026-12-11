@@ -1,0 +1,409 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Camera, PlayCircle, X, ExternalLink, RefreshCw } from 'lucide-react';
+import { InstagramIcon, YoutubeIcon } from './SocialIcons';
+import { CONTACT } from '../data/astroData';
+import type { GalleryPhoto, SocialPostItem } from '../hooks/useSiteData';
+
+function extractYouTubeId(url: string): string | null {
+  const m =
+    url.match(/[?&]v=([a-zA-Z0-9_-]{11})/) ||
+    url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/) ||
+    url.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/) ||
+    url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function getInstagramEmbedUrl(url: string): string | null {
+  const m = url.match(/instagram\.com\/(?:p|reel|tv)\/([a-zA-Z0-9_-]+)/);
+  return m ? `https://www.instagram.com/p/${m[1]}/embed/` : null;
+}
+
+interface RssFeedItem {
+  title: string;
+  link: string;
+  thumbnail?: string;
+  pubDate?: string;
+}
+
+export default function GalleryAndSocialFeedSection({
+  galleryPhotos,
+  socialPosts,
+  showGallery = true,
+  showSocialFeed = true,
+  youtubeChannelId = '',
+  instagramFeedUrl = '',
+}: {
+  galleryPhotos: GalleryPhoto[];
+  socialPosts: SocialPostItem[];
+  showGallery?: boolean;
+  showSocialFeed?: boolean;
+  youtubeChannelId?: string;
+  instagramFeedUrl?: string;
+}) {
+  const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
+  const [activeYouTubeId, setActiveYouTubeId] = useState<string | null>(null);
+  const [ytRssItems, setYtRssItems] = useState<RssFeedItem[]>([]);
+  const [igRssItems, setIgRssItems] = useState<RssFeedItem[]>([]);
+  const [feedTab, setFeedTab] = useState<'youtube' | 'instagram'>('youtube');
+
+  useEffect(() => {
+    if (!youtubeChannelId) return;
+    const rssTarget = youtubeChannelId.startsWith('http')
+      ? youtubeChannelId
+      : `https://www.youtube.com/feeds/videos.xml?channel_id=${youtubeChannelId.trim()}`;
+
+    fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssTarget)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.items && Array.isArray(data.items)) {
+          setYtRssItems(
+            data.items.slice(0, 6).map((it: Record<string, string>) => ({
+              title: it.title || 'YouTube Video',
+              link: it.link || '',
+              thumbnail: it.thumbnail || '',
+              pubDate: it.pubDate || '',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [youtubeChannelId]);
+
+  useEffect(() => {
+    if (!instagramFeedUrl) return;
+    const url = instagramFeedUrl.includes('.json')
+      ? instagramFeedUrl
+      : `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(instagramFeedUrl)}`;
+
+    fetch(url)
+      .then((r) => r.json())
+      .then((data) => {
+        const items = data?.items || data?.posts || [];
+        if (Array.isArray(items)) {
+          setIgRssItems(
+            items.slice(0, 6).map((it: Record<string, string>) => ({
+              title: it.title || it.caption || 'Instagram Post',
+              link: it.link || it.permalink || '',
+              thumbnail: it.thumbnail || it.mediaUrl || '',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [instagramFeedUrl]);
+
+  const manualYt = socialPosts.filter((p) => p.platform === 'youtube');
+  const manualIg = socialPosts.filter((p) => p.platform === 'instagram');
+
+  const combinedYt = [
+    ...manualYt.map((m) => ({
+      title: m.title || 'YouTube Video',
+      link: m.url,
+      videoId: extractYouTubeId(m.url),
+    })),
+    ...ytRssItems.map((r) => ({
+      title: r.title,
+      link: r.link,
+      videoId: extractYouTubeId(r.link),
+    })),
+  ].filter((v) => v.videoId);
+
+  const combinedIg = [
+    ...manualIg.map((m) => ({
+      title: m.title || 'Instagram Reel / Post',
+      link: m.url,
+      embedUrl: getInstagramEmbedUrl(m.url),
+    })),
+    ...igRssItems.map((r) => ({
+      title: r.title,
+      link: r.link,
+      embedUrl: getInstagramEmbedUrl(r.link),
+    })),
+  ];
+
+  return (
+    <>
+      {/* PHOTO GALLERY WITH CAPTIONS */}
+      {showGallery && galleryPhotos.length > 0 && (
+        <section
+          id="gallery"
+          className="py-20 sm:py-24 bg-cosmic-deep text-white border-t border-[#2E2019]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-[#FDE68A]">
+                <Camera className="w-4 h-4 text-[#FF9933]" />
+                <span>Sacred Moments &amp; Studio Gallery</span>
+              </div>
+              <h2 className="font-serif text-3xl sm:text-5xl font-bold text-white">
+                Pt. Ashish Bhardwaj <em className="italic text-[#FF9933]">Gallery</em>
+              </h2>
+              <p className="text-sm text-zinc-300">
+                Click any photo to view full size with its story and caption.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {galleryPhotos.map((photo, idx) => (
+                <motion.button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setLightboxPhoto(photo)}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.45, delay: idx * 0.05 }}
+                  className="group text-left rounded-2xl overflow-hidden bg-[#140D09]/92 border border-[#2E2019] hover:border-[#FF9933]/60 shadow-xl transition-all cursor-pointer flex flex-col"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#090605]">
+                    <img
+                      src={photo.image}
+                      alt={photo.caption || 'Astro AV Service Gallery'}
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#090605]/85 text-[#FDE68A] text-[11px] font-bold border border-[#FF9933]/40">
+                      {photo.category}
+                    </span>
+                  </div>
+                  <div className="p-4 text-xs sm:text-sm text-zinc-200 font-medium leading-relaxed">
+                    {photo.caption || 'Astro AV Service Studio'}
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* LIVE YOUTUBE & INSTAGRAM FEED (PLAYS INSIDE WEBSITE) */}
+      {showSocialFeed && (
+        <section
+          id="live-feed"
+          className="py-20 sm:py-24 bg-cosmic-indigo text-white border-t border-[#2E2019]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-[#FDE68A]">
+                  <RefreshCw className="w-3.5 h-3.5 text-[#2ED573] animate-spin-slow" />
+                  <span>Live Social Feed • Plays Inside Website</span>
+                </div>
+                <h2 className="font-serif text-3xl sm:text-5xl font-bold text-white">
+                  YouTube &amp; Instagram <em className="italic text-[#FF9933]">Live Stream</em>
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setFeedTab('youtube')}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer transition-all ${
+                    feedTab === 'youtube'
+                      ? 'bg-[#DC2626] text-white shadow-lg'
+                      : 'bg-[#140D09] text-zinc-300 border border-[#2E2019]'
+                  }`}
+                >
+                  <YoutubeIcon className="w-4 h-4" />
+                  YouTube (@astroaashish)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFeedTab('instagram')}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer transition-all ${
+                    feedTab === 'instagram'
+                      ? 'bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white shadow-lg'
+                      : 'bg-[#140D09] text-zinc-300 border border-[#2E2019]'
+                  }`}
+                >
+                  <InstagramIcon className="w-4 h-4" />
+                  Instagram ({CONTACT.handle})
+                </button>
+              </div>
+            </div>
+
+            {/* YOUTUBE IN-PAGE PLAYER + FEED */}
+            {feedTab === 'youtube' && (
+              <div className="space-y-8">
+                {activeYouTubeId && (
+                  <div className="rounded-2xl overflow-hidden border-2 border-[#FF9933]/60 bg-black shadow-2xl">
+                    <div className="flex items-center justify-between px-4 py-2.5 bg-[#140D09] border-b border-[#2E2019]">
+                      <span className="text-xs font-bold text-[#FDE68A]">
+                        Now Playing Inside Astro AV Service
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveYouTubeId(null)}
+                        className="text-xs text-zinc-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                      >
+                        <X className="w-4 h-4" /> Close Player
+                      </button>
+                    </div>
+                    <div className="aspect-video w-full">
+                      <iframe
+                        src={`https://www.youtube.com/embed/${activeYouTubeId}?autoplay=1`}
+                        title="YouTube Player"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="w-full h-full"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {combinedYt.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {combinedYt.map((vid, idx) => (
+                      <button
+                        key={`${vid.videoId}-${idx}`}
+                        type="button"
+                        onClick={() => setActiveYouTubeId(vid.videoId!)}
+                        className="group text-left rounded-2xl overflow-hidden bg-[#140D09]/92 border border-[#2E2019] hover:border-[#DC2626] shadow-lg transition-all cursor-pointer"
+                      >
+                        <div className="relative aspect-video bg-black overflow-hidden">
+                          <img
+                            src={`https://i.ytimg.com/vi/${vid.videoId}/hqdefault.jpg`}
+                            alt={vid.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <PlayCircle className="w-14 h-14 text-white drop-shadow-lg group-hover:scale-110 transition-transform" />
+                          </div>
+                        </div>
+                        <div className="p-4">
+                          <div className="font-serif font-bold text-base text-white line-clamp-2">
+                            {vid.title}
+                          </div>
+                          <div className="text-xs text-[#FF9933] mt-1 font-semibold">
+                            Tap to Play Inside Website ▶
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl bg-[#140D09]/92 border border-[#2E2019] p-8 text-center space-y-4">
+                    <YoutubeIcon className="w-10 h-10 text-[#DC2626] mx-auto" />
+                    <h3 className="font-serif text-2xl font-bold text-white">
+                      YouTube Live Feed Ready (@astroaashish)
+                    </h3>
+                    <p className="text-xs sm:text-sm text-zinc-300 max-w-xl mx-auto">
+                      Add your YouTube Channel ID (for automatic RSS updates) or paste any
+                      YouTube Video / Shorts links in <strong>/admin → YouTube &amp; IG Feed</strong>{' '}
+                      to play them directly here inside the website.
+                    </p>
+                    <a
+                      href={CONTACT.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#DC2626] text-white text-xs font-bold"
+                    >
+                      Open @astroaashish on YouTube <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* INSTAGRAM IN-PAGE EMBEDS + RSS FEED */}
+            {feedTab === 'instagram' && (
+              <div className="space-y-6">
+                {combinedIg.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {combinedIg.map((post, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-2xl overflow-hidden bg-[#140D09] border border-[#2E2019] p-3 space-y-2"
+                      >
+                        {post.embedUrl ? (
+                          <iframe
+                            src={post.embedUrl}
+                            title={post.title}
+                            className="w-full h-[460px] rounded-xl bg-white"
+                            allowTransparency
+                          />
+                        ) : (
+                          <a
+                            href={post.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block p-4 text-sm text-[#FDE68A] hover:underline"
+                          >
+                            {post.title} ↗
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl bg-[#140D09]/92 border border-[#2E2019] p-8 text-center space-y-4">
+                    <InstagramIcon className="w-10 h-10 text-[#F77737] mx-auto" />
+                    <h3 className="font-serif text-2xl font-bold text-white">
+                      Instagram Live Feed Ready ({CONTACT.handle})
+                    </h3>
+                    <p className="text-xs sm:text-sm text-zinc-300 max-w-xl mx-auto">
+                      Paste any Instagram Post or Reel URL in{' '}
+                      <strong>/admin → YouTube &amp; IG Feed</strong> (or connect an
+                      Instagram RSS/JSON feed URL in Website Controls) to play Reels &amp;
+                      Posts right inside this page.
+                    </p>
+                    <a
+                      href={CONTACT.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white text-xs font-bold"
+                    >
+                      Open {CONTACT.handle} on Instagram <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Gallery Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxPhoto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxPhoto(null)}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-3xl w-full bg-[#140D09] border border-[#FF9933]/50 rounded-3xl overflow-hidden shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setLightboxPhoto(null)}
+                className="absolute top-3 right-3 z-10 p-2 rounded-full bg-[#090605]/85 text-white hover:bg-[#FF9933] hover:text-[#090605] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <img
+                src={lightboxPhoto.image}
+                alt={lightboxPhoto.caption}
+                className="w-full max-h-[75vh] object-contain bg-[#090605]"
+              />
+              <div className="p-5 border-t border-[#2E2019]">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#FF9933]">
+                  {lightboxPhoto.category}
+                </span>
+                <p className="text-sm sm:text-base text-white mt-1">
+                  {lightboxPhoto.caption}
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

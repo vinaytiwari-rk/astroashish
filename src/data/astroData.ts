@@ -58,10 +58,15 @@ export interface SiteSettings {
   showPaintings: boolean;
   showCustomRoom: boolean;
   showStore: boolean;
+  showGallery: boolean;
+  showSocialFeed: boolean;
   showKnowledge: boolean;
   showTools: boolean;
   showTestimonials: boolean;
   showBooking: boolean;
+  gurujiPhotoUrl: string;
+  youtubeChannelId: string;
+  instagramFeedUrl: string;
   marqueeText: string;
   heroSubtitle: string;
   philosophyQuote: string;
@@ -78,10 +83,15 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   showPaintings: true,
   showCustomRoom: true,
   showStore: true,
+  showGallery: true,
+  showSocialFeed: true,
   showKnowledge: true,
   showTools: true,
   showTestimonials: true,
   showBooking: true,
+  gurujiPhotoUrl: '/images/pt-ashish-namaste.jpg',
+  youtubeChannelId: '',
+  instagramFeedUrl: '',
   marqueeText: 'Astro AV Service — Align Your Energy. Balance Your Space. Transform Your Life.',
   heroSubtitle:
     'Guided by Pt. Ashish Bhardwaj — exploring Jyotish, Prashna Kundali, Tarot, Reiki, Crystal Healing, Kodi, Dowsing, and Handmade Vastu Paintings with clarity and spiritual positivity.',

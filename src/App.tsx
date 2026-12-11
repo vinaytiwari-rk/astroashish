@@ -9,6 +9,7 @@ import AboutAndMediaSection from './components/AboutAndMediaSection';
 import ServicesSection from './components/ServicesSection';
 import StoreAndCartSection, { type CartEntry } from './components/StoreAndCartSection';
 import VastuRemediesSection from './components/VastuRemediesSection';
+import GalleryAndSocialFeedSection from './components/GalleryAndSocialFeedSection';
 import KnowledgeAndProcessSection from './components/KnowledgeAndProcessSection';
 import NumerologyCalculator from './components/NumerologyCalculator';
 import BookingAndFooter from './components/BookingAndFooter';
@@ -32,8 +33,16 @@ export function App() {
     () => window.location.pathname === '/admin' || window.location.hash === '#admin'
   );
 
-  const { paintings, storeProducts, services, testimonials, siteSettings, refresh } =
-    useSiteData();
+  const {
+    paintings,
+    storeProducts,
+    services,
+    testimonials,
+    galleryPhotos,
+    socialPosts,
+    siteSettings,
+    refresh,
+  } = useSiteData();
 
   useEffect(() => {
     const onNav = () => {
@@ -56,6 +65,8 @@ export function App() {
         storeProducts={storeProducts}
         services={services}
         testimonials={testimonials}
+        galleryPhotos={galleryPhotos}
+        socialPosts={socialPosts}
         siteSettings={siteSettings}
         onRefresh={refresh}
         onExit={() => {
@@ -69,6 +80,8 @@ export function App() {
   const visiblePaintings = paintings.filter((p) => p.isVisible !== false);
   const visibleStore = storeProducts.filter((p) => p.isVisible !== false);
   const visibleServices = services.filter((s) => s.isVisible !== false);
+  const visibleGallery = galleryPhotos.filter((g) => g.isVisible !== false);
+  const visibleSocial = socialPosts.filter((sp) => sp.isVisible !== false);
   const cartCount = cart.reduce((sum, entry) => sum + entry.qty, 0);
 
   return (
@@ -91,6 +104,7 @@ export function App() {
             showAbout={siteSettings.showAbout}
             showTestimonials={siteSettings.showTestimonials}
             philosophyQuote={siteSettings.philosophyQuote}
+            gurujiPhotoUrl={siteSettings.gurujiPhotoUrl}
           />
         )}
         {siteSettings.showServices && <ServicesSection services={visibleServices} />}
@@ -111,6 +125,16 @@ export function App() {
             setCart={setCart}
             cartOpen={cartOpen}
             setCartOpen={setCartOpen}
+          />
+        )}
+        {(siteSettings.showGallery || siteSettings.showSocialFeed) && (
+          <GalleryAndSocialFeedSection
+            galleryPhotos={visibleGallery}
+            socialPosts={visibleSocial}
+            showGallery={siteSettings.showGallery}
+            showSocialFeed={siteSettings.showSocialFeed}
+            youtubeChannelId={siteSettings.youtubeChannelId}
+            instagramFeedUrl={siteSettings.instagramFeedUrl}
           />
         )}
         {siteSettings.showKnowledge && <KnowledgeAndProcessSection />}

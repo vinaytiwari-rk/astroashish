@@ -9,11 +9,13 @@ export default function AboutAndMediaSection({
   showAbout = true,
   showTestimonials = true,
   philosophyQuote,
+  gurujiPhotoUrl,
 }: {
   testimonials?: TestimonialItem[];
   showAbout?: boolean;
   showTestimonials?: boolean;
   philosophyQuote?: string;
+  gurujiPhotoUrl?: string;
 }) {
   return (
     <>
@@ -104,7 +106,7 @@ export default function AboutAndMediaSection({
                 <span className="pointer-events-none absolute -bottom-1.5 -right-1.5 w-4 h-4 border-b-2 border-r-2 border-[#2ED573]" />
                 <div className="relative overflow-hidden rounded-xl">
                   <img
-                    src="/images/pt-ashish-namaste.jpg"
+                    src={gurujiPhotoUrl || '/images/pt-ashish-namaste.jpg'}
                     alt="Pt. Ashish Bhardwaj - Astro AV Service"
                     className="w-full h-[430px] object-cover object-top"
                   />
