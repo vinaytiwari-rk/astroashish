@@ -61,30 +61,16 @@ export default function HoroscopeWheel({
 
   return (
     <div
-      className={`relative select-none ${interactive ? '' : 'pointer-events-none'} drop-shadow-[0_0_42px_rgba(255,179,71,0.58)] ${className}`}
+      className={`relative select-none ${interactive ? '' : 'pointer-events-none'} ${className}`}
       aria-hidden={!interactive}
     >
-      {/* Outer Glow Aura & Perimeter Rim Glow */}
-      <div className="pointer-events-none absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,153,51,0.34)_0%,rgba(253,230,138,0.12)_55%,rgba(255,153,51,0.22)_72%,transparent_80%)]" />
-      <div className="pointer-events-none absolute inset-[2.2%] rounded-full border border-[#FF9933]/55 shadow-[0_0_45px_8px_rgba(255,153,51,0.38),inset_0_0_24px_rgba(253,230,138,0.22)]" />
-
       {/* Outer 12-Rashi Zodiac Wheel (Clockwise, pauses on hover if interactive) */}
       <svg
         viewBox="0 0 600 600"
         className={`w-full h-full text-[#E5C16C] animate-spin-slow ${interactive ? 'hover:[animation-play-state:paused]' : ''}`}
         fill="none"
       >
-        <defs>
-          <filter id="outer-edge-glow" x="-15%" y="-15%" width="130%" height="130%">
-            <feGaussianBlur stdDeviation="4.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        <circle cx="300" cy="300" r="292" stroke="#FF9933" strokeWidth="2.5" strokeOpacity="0.55" filter="url(#outer-edge-glow)" />
-        <circle cx="300" cy="300" r="286" stroke="currentColor" strokeWidth="2.4" strokeOpacity="0.95" filter="url(#outer-edge-glow)" />
+        <circle cx="300" cy="300" r="286" stroke="currentColor" strokeWidth="2.2" strokeOpacity="0.9" />
         <circle cx="300" cy="300" r="272" stroke="#FFF3C4" strokeWidth="1" strokeDasharray="3 5" strokeOpacity="0.7" />
         <circle cx="300" cy="300" r="214" stroke="currentColor" strokeWidth="1.8" strokeOpacity="0.85" />
 
