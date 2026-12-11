@@ -7,14 +7,81 @@ import { CONTACT, type SiteSettings } from '../data/astroData';
 
 const HERO_SLIDES = [
   {
-    tab: 'Vastu Paintings',
+    tab: 'Vastu & Energy',
+    eyebrow: 'Ancient Wisdom & Balanced Living',
+    headlineEn: (
+      <>
+        Align Your <em className="italic text-[#FF9933]">Energy,</em>{' '}
+        Balance Your <em className="italic text-[#2ED573]">Space.</em>
+      </>
+    ),
+    headlineHi: (
+      <>
+        अपनी <em className="italic text-[#FF9933]">ऊर्जा</em> संरेखित करें,{' '}
+        अपना <em className="italic text-[#2ED573]">स्थान</em> संतुलित करें।
+      </>
+    ),
+    description:
+      'exploring Jyotish, Prashna Kundali, Tarot, Reiki, Crystal Healing, Kodi, Dowsing, and Handmade Vastu Paintings with clarity and spiritual positivity.',
+    pillars: [
+      { label: 'LIVE Kundali & Prashna', color: 'text-[#FF9933]' },
+      { label: 'Tarot & Kodi', color: 'text-[#5B9BFF]' },
+      { label: 'Reiki, Crystals & Vastu Art', color: 'text-[#2ED573]' },
+    ],
     title: 'Sunrise Art — New Beginnings',
     tag: 'Handmade Vastu Art · Positivity',
     image: '/images/vastu-sunrise-art.jpg',
     href: '#vastu-remedies',
   },
   {
+    tab: 'Jyotish & Kundali',
+    eyebrow: 'Vedic Jyotish · Accurate Predictions & Remedies',
+    headlineEn: (
+      <>
+        Decode Your <em className="italic text-[#FF9933]">Destiny,</em>{' '}
+        Walk With <em className="italic text-[#2ED573]">Clarity.</em>
+      </>
+    ),
+    headlineHi: (
+      <>
+        अपनी <em className="italic text-[#FF9933]">कुंडली</em> समझें,{' '}
+        स्पष्टता से <em className="italic text-[#2ED573]">आगे बढ़ें।</em>
+      </>
+    ),
+    description:
+      '1-on-1 LIVE Janam Kundali Reading, Marriage & Kundali Milan, Career Finance Guidance, and Vedic & Lo Shu Compatibility grounded in Lahiri Jyotish.',
+    pillars: [
+      { label: 'LIVE Kundali Reading', color: 'text-[#FF9933]' },
+      { label: 'Marriage & Career', color: 'text-[#5B9BFF]' },
+      { label: 'Vedic & Lo Shu', color: 'text-[#2ED573]' },
+    ],
+    title: 'Sacred Yantra — Cosmic Alignment',
+    tag: 'Jyotish & Sacred Geometry',
+    image: '/images/vastu-yantra-art.jpg',
+    href: '#tools',
+  },
+  {
     tab: 'Tarot & Prashna',
+    eyebrow: 'Intuitive Oracle · Tarot, Prashna & Kodi',
+    headlineEn: (
+      <>
+        Clear <em className="italic text-[#FF9933]">Answers</em> When{' '}
+        Decisions <em className="italic text-[#2ED573]">Matter.</em>
+      </>
+    ),
+    headlineHi: (
+      <>
+        जब निर्णय <em className="italic text-[#FF9933]">महत्वपूर्ण</em> हों,{' '}
+        पाएं सटीक <em className="italic text-[#2ED573]">मार्गदर्शन।</em>
+      </>
+    ),
+    description:
+      'No birth time needed — receive focused insight for love, relationships, business, and urgent questions through Tarot Card Reading, Prashna Kundali & Kodi.',
+    pillars: [
+      { label: 'Tarot Card Reading', color: 'text-[#FF9933]' },
+      { label: 'Prashna Kundali', color: 'text-[#5B9BFF]' },
+      { label: 'Kodi & Compatibility', color: 'text-[#2ED573]' },
+    ],
     title: 'Tarot, Prashna & Kodi Guidance',
     tag: 'Intuitive Readings · Clarity',
     image: '/images/tarot-mystic.jpg',
@@ -22,6 +89,26 @@ const HERO_SLIDES = [
   },
   {
     tab: 'Reiki & Crystals',
+    eyebrow: 'Energy Healing · Aura, Dowsing & Sacred Art',
+    headlineEn: (
+      <>
+        Purify Your <em className="italic text-[#FF9933]">Aura,</em>{' '}
+        Energize Your <em className="italic text-[#2ED573]">Home.</em>
+      </>
+    ),
+    headlineHi: (
+      <>
+        अपनी <em className="italic text-[#FF9933]">आभा</em> शुद्ध करें,{' '}
+        घर में <em className="italic text-[#2ED573]">सकारात्मकता</em> लाएं।
+      </>
+    ),
+    description:
+      'Balance chakras and living spaces with Reiki Energy Healing, Crystal Therapy, Aura Assessment & Dowsing, Tantra-Mantra-Ratna, and Custom Vastu Canvas Art.',
+    pillars: [
+      { label: 'Reiki & Crystal Healing', color: 'text-[#FF9933]' },
+      { label: 'Aura & Dowsing', color: 'text-[#5B9BFF]' },
+      { label: 'Tantra, Mantra & Ratna', color: 'text-[#2ED573]' },
+    ],
     title: 'Reiki, Chakra & Crystal Healing',
     tag: 'Energy Balance · Calm Living',
     image: '/images/reiki-crystals.jpg',
@@ -66,46 +153,64 @@ export default function HeroSection({
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 w-full flex-1 flex items-center">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
-          {/* LEFT COLUMN (Over Half-Wheel Sweep) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="lg:col-span-6 space-y-6 lg:pl-28 xl:pl-32"
-          >
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-zinc-300">
-              <span className="h-2 w-2 rounded-full bg-[#FF9933]" />
-              <span>{CONTACT.brand} · Ancient Wisdom &amp; Balanced Living</span>
-            </div>
+          {/* LEFT COLUMN (Over Half-Wheel Sweep — Rotating Hero Carousel) */}
+          <div className="lg:col-span-6 space-y-6 lg:pl-28 xl:pl-32">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`hero-text-${slideIdx}-${lang}`}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.45 }}
+                className="space-y-5"
+              >
+                <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-zinc-300">
+                  <span className="h-2 w-2 rounded-full bg-[#FF9933]" />
+                  <span>{CONTACT.brand} · {currentSlide.eyebrow}</span>
+                </div>
 
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.55rem] font-bold leading-[1.08] tracking-tight text-white">
-              {lang === 'hi' ? (
-                <>
-                  अपनी <em className="italic text-[#FF9933]">ऊर्जा</em> संरेखित करें,{' '}
-                  अपना <em className="italic text-[#2ED573]">स्थान</em> संतुलित करें।
-                </>
-              ) : (
-                <>
-                  Align Your <em className="italic text-[#FF9933]">Energy,</em>{' '}
-                  Balance Your <em className="italic text-[#2ED573]">Space.</em>
-                </>
-              )}
-            </h1>
+                <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.45rem] font-bold leading-[1.08] tracking-tight text-white">
+                  {lang === 'hi' ? currentSlide.headlineHi : currentSlide.headlineEn}
+                </h1>
 
-            <p className="text-sm sm:text-base text-zinc-200 max-w-xl leading-relaxed">
-              {siteSettings?.heroSubtitle || (
-                <>
-                  Guided by <strong className="text-white">{CONTACT.panditName}</strong> —
-                  exploring Jyotish, Prashna Kundali, Tarot, Reiki, Crystal Healing, Kodi,
-                  Dowsing, and Handmade Vastu Paintings with clarity and spiritual positivity.
-                </>
-              )}
-            </p>
+                <p className="text-sm sm:text-base text-zinc-200 max-w-xl leading-relaxed">
+                  {slideIdx === 0 && siteSettings?.heroSubtitle ? (
+                    siteSettings.heroSubtitle
+                  ) : (
+                    <>
+                      Guided by <strong className="text-white">{CONTACT.panditName}</strong> —{' '}
+                      {currentSlide.description}
+                    </>
+                  )}
+                </p>
 
-            <div className="text-xs font-semibold tracking-wide text-zinc-300">
-              <span className="text-[#FF9933]">LIVE Kundali &amp; Prashna</span> ·{' '}
-              <span className="text-[#5B9BFF]">Tarot &amp; Kodi</span> ·{' '}
-              <span className="text-[#2ED573]">Reiki, Crystals &amp; Vastu Art</span>
+                <div className="text-xs font-semibold tracking-wide text-zinc-300">
+                  {currentSlide.pillars.map((pill, i) => (
+                    <span key={pill.label}>
+                      {i > 0 && ' · '}
+                      <span className={pill.color}>{pill.label}</span>
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Carousel Slide Switcher Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              {HERO_SLIDES.map((s, idx) => (
+                <button
+                  key={s.tab}
+                  type="button"
+                  onClick={() => setSlideIdx(idx)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                    idx === slideIdx
+                      ? 'bg-[#FF9933]/20 text-[#FF9933] border border-[#FF9933]/60'
+                      : 'bg-[#140D09]/70 text-zinc-400 border border-[#2E2019] hover:text-white'
+                  }`}
+                >
+                  {s.tab}
+                </button>
+              ))}
             </div>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
@@ -140,7 +245,7 @@ export default function HeroSection({
                 <YoutubeIcon className="w-4 h-4" />
               </a>
             </div>
-          </motion.div>
+          </div>
 
           {/* RIGHT COLUMN: Framed Cinematic Carousel */}
           <div className="lg:col-span-6">
