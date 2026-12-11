@@ -133,96 +133,86 @@ export default function HeroSection({
     <section className="relative overflow-hidden bg-transparent text-white pt-10 pb-8 lg:pt-14 lg:pb-10 border-b border-[#2E2019]">
       <div className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-30" />
 
+      {/* Giant Half-Visible Glowing Rotating Horoscope Wheel on Left Edge */}
+      <div className="pointer-events-none absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[2]">
+        <HoroscopeWheel className="w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] lg:w-[620px] lg:h-[620px]" />
+      </div>
+
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-8">
-        {/* LEFT: Rotating Horoscope Wheel | RIGHT: Texts + Image Carousel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* LEFT COLUMN: Clean Rotating Horoscope Wheel (No Rashi description) */}
-          <div className="lg:col-span-5 flex items-center justify-center relative">
-            <div
-              className="pointer-events-none absolute w-[400px] h-[400px] sm:w-[520px] sm:h-[520px] rounded-full opacity-55 blur-3xl"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(255,153,51,0.65) 0%, rgba(253,230,138,0.24) 50%, transparent 75%)',
-              }}
-            />
-            <div className="relative z-10 flex items-center justify-center">
-              <HoroscopeWheel className="w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] lg:w-[480px] lg:h-[480px]" />
+        {/* LEFT-PADDING clears Half-Wheel | TEXTS + ADJUSTED CAROUSEL ON RIGHT */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center lg:pl-48 xl:pl-56">
+          {/* Texts & CTAs */}
+          <div className="lg:col-span-5 space-y-5 text-center lg:text-left">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`hero-text-${slideIdx}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.4 }}
+                className="space-y-3.5"
+              >
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1A110C]/90 border border-[#FF9933]/35 text-[10px] font-bold tracking-[0.15em] uppercase text-[#FDE68A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF9933] animate-pulse" />
+                  <span>{CONTACT.brand} · {currentSlide.eyebrow}</span>
+                </div>
+
+                <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-bold leading-[1.08] tracking-tight text-white">
+                  {currentSlide.headlineEn}
+                </h1>
+
+                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                  {slideIdx === 0 && siteSettings?.heroSubtitle ? (
+                    siteSettings.heroSubtitle
+                  ) : (
+                    <>
+                      Guided by <strong className="text-white">{CONTACT.panditName}</strong> —{' '}
+                      {currentSlide.description}
+                    </>
+                  )}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+              <a
+                href="#book"
+                className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FF9933] to-[#FFB35C] hover:brightness-110 text-[#090605] font-bold text-xs sm:text-sm transition-all shadow-lg shadow-[#FF9933]/25"
+              >
+                Book LIVE Session
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
+              <a
+                href="#services"
+                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-[#1A110C]/90 hover:bg-[#261811] border border-[#FF9933]/30 text-zinc-100 font-semibold text-xs sm:text-sm transition-colors"
+              >
+                Explore Services
+              </a>
+              <a
+                href={siteSettings?.instagramUrl || CONTACT.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="p-2.5 rounded-xl bg-[#1A110C]/90 border border-[#2E2019] text-zinc-300 hover:text-[#FF9933] transition-colors"
+              >
+                <InstagramIcon className="w-4 h-4" />
+              </a>
+              <a
+                href={siteSettings?.youtubeUrl || CONTACT.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="p-2.5 rounded-xl bg-[#1A110C]/90 border border-[#2E2019] text-zinc-300 hover:text-[#FF9933] transition-colors"
+              >
+                <YoutubeIcon className="w-4 h-4" />
+              </a>
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Texts on Top + Framed Image Carousel Below */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Texts & CTAs */}
-            <div className="space-y-4 text-center lg:text-left">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`hero-text-${slideIdx}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.4 }}
-                  className="space-y-3"
-                >
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1A110C]/90 border border-[#FF9933]/35 text-[10px] font-bold tracking-[0.15em] uppercase text-[#FDE68A]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF9933] animate-pulse" />
-                    <span>{CONTACT.brand} · {currentSlide.eyebrow}</span>
-                  </div>
-
-                  <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.85rem] font-bold leading-[1.08] tracking-tight text-white">
-                    {currentSlide.headlineEn}
-                  </h1>
-
-                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                    {slideIdx === 0 && siteSettings?.heroSubtitle ? (
-                      siteSettings.heroSubtitle
-                    ) : (
-                      <>
-                        Guided by <strong className="text-white">{CONTACT.panditName}</strong> —{' '}
-                        {currentSlide.description}
-                      </>
-                    )}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
-                <a
-                  href="#book"
-                  className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FF9933] to-[#FFB35C] hover:brightness-110 text-[#090605] font-bold text-xs sm:text-sm transition-all shadow-lg shadow-[#FF9933]/25"
-                >
-                  Book LIVE Session
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
-                <a
-                  href="#services"
-                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-[#1A110C]/90 hover:bg-[#261811] border border-[#FF9933]/30 text-zinc-100 font-semibold text-xs sm:text-sm transition-colors"
-                >
-                  Explore Services
-                </a>
-                <a
-                  href={siteSettings?.instagramUrl || CONTACT.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  className="p-2.5 rounded-xl bg-[#1A110C]/90 border border-[#2E2019] text-zinc-300 hover:text-[#FF9933] transition-colors"
-                >
-                  <InstagramIcon className="w-4 h-4" />
-                </a>
-                <a
-                  href={siteSettings?.youtubeUrl || CONTACT.youtubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="YouTube"
-                  className="p-2.5 rounded-xl bg-[#1A110C]/90 border border-[#2E2019] text-zinc-300 hover:text-[#FF9933] transition-colors"
-                >
-                  <YoutubeIcon className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Clean Landscape Image Carousel on the Right */}
-            <div className="w-full p-2 rounded-2xl bg-[#140D09]/85 backdrop-blur-md border border-[#FF9933]/40 shadow-[0_25px_60px_-15px_rgba(255,153,51,0.2)]">
-              <div className="relative h-[230px] sm:h-[265px] rounded-xl overflow-hidden bg-[#090605]">
+          {/* Right Column: Well-Proportioned Image Carousel */}
+          <div className="lg:col-span-7">
+            <div className="w-full p-2 rounded-2xl bg-[#140D09]/85 backdrop-blur-md border border-[#FF9933]/40 shadow-[0_25px_60px_-15px_rgba(255,153,51,0.22)]">
+              <div className="relative aspect-[16/10] min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] rounded-xl overflow-hidden bg-[#090605]">
                 <AnimatePresence mode="wait">
                   <motion.a
                     key={currentSlide.title}
@@ -236,9 +226,9 @@ export default function HeroSection({
                     <img
                       src={currentSlide.image}
                       alt={currentSlide.title}
-                      className="w-full h-full object-cover animate-ken-burns"
+                      className="w-full h-full object-cover object-center animate-ken-burns"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#090605] via-[#090605]/25 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#090605]/90 via-[#090605]/15 to-transparent" />
 
                     <div className="absolute top-3.5 left-3.5">
                       <span className="px-3 py-1 rounded-lg bg-[#090605]/80 backdrop-blur-md border border-[#FF9933]/40 text-[10px] font-bold uppercase tracking-wider text-[#FDE68A]">
