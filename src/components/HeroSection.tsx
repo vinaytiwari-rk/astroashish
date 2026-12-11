@@ -46,7 +46,7 @@ const HERO_SLIDES = [
     title: 'Sacred Yantra — Cosmic Alignment',
     tag: 'Jyotish & Sacred Geometry',
     image: '/images/vastu-yantra-art.jpg',
-    href: '#tools',
+    href: '#numerology-tool',
   },
   {
     tab: 'Tarot',
@@ -127,12 +127,12 @@ export default function HeroSection({
         },
       })
     );
-    document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('numerology-tool')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section className="relative overflow-hidden bg-cosmic-hero text-white pt-10 pb-8 lg:pt-14 lg:pb-10 border-b border-[#2E2019]">
-      <div className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-45" />
+    <section className="relative overflow-hidden bg-transparent text-white pt-10 pb-8 lg:pt-14 lg:pb-10 border-b border-[#2E2019]">
+      <div className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-30" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-8">
         {/* 3-COLUMN COMPOSITION: Texts | Interactive Wheel | Temple-Arch Showcase */}
@@ -258,15 +258,15 @@ export default function HeroSection({
             </AnimatePresence>
           </div>
 
-          {/* 3. RIGHT: Crisp Temple-Arch Showcase Frame */}
+          {/* 3. RIGHT: Crisp Modern Framed Showcase */}
           <div className="lg:col-span-4 flex flex-col items-center">
-            <div className="w-full max-w-[340px] p-2 rounded-t-[11rem] rounded-b-3xl bg-gradient-to-b from-[#FF9933]/40 via-[#2B1910]/90 to-[#090605] border border-[#FF9933]/45 shadow-[0_25px_60px_-15px_rgba(255,153,51,0.25)]">
-              <div className="relative h-[375px] sm:h-[405px] rounded-t-[10.5rem] rounded-b-2xl overflow-hidden bg-[#090605]">
+            <div className="w-full max-w-[380px] p-2 rounded-2xl bg-[#140D09]/85 backdrop-blur-md border border-[#FF9933]/40 shadow-[0_25px_60px_-15px_rgba(255,153,51,0.22)]">
+              <div className="relative h-[340px] sm:h-[380px] rounded-xl overflow-hidden bg-[#090605]">
                 <AnimatePresence mode="wait">
                   <motion.a
                     key={currentSlide.title}
                     href={currentSlide.href}
-                    initial={{ opacity: 0, scale: 1.05 }}
+                    initial={{ opacity: 0, scale: 1.04 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.55 }}
@@ -279,13 +279,13 @@ export default function HeroSection({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#090605] via-[#090605]/20 to-transparent" />
 
-                    <div className="absolute top-6 inset-x-0 flex justify-center">
-                      <span className="px-3 py-1 rounded-full bg-[#090605]/80 backdrop-blur-md border border-[#FF9933]/40 text-[10px] font-bold uppercase tracking-wider text-[#FDE68A]">
+                    <div className="absolute top-3.5 left-3.5">
+                      <span className="px-3 py-1 rounded-lg bg-[#090605]/80 backdrop-blur-md border border-[#FF9933]/40 text-[10px] font-bold uppercase tracking-wider text-[#FDE68A]">
                         {currentSlide.tab}
                       </span>
                     </div>
 
-                    <div className="absolute inset-x-0 bottom-0 p-5 pb-11 text-center space-y-1">
+                    <div className="absolute inset-x-0 bottom-0 p-5 pb-11 space-y-1">
                       <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF9933]">
                         {currentSlide.tag}
                       </div>
@@ -317,7 +317,7 @@ export default function HeroSection({
                     type="button"
                     onClick={() => setSlideIdx(prevIdx)}
                     aria-label="Previous slide"
-                    className="p-1.5 rounded-full bg-[#090605]/80 hover:bg-[#FF9933] text-white hover:text-[#090605] border border-white/15 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[#090605]/80 hover:bg-[#FF9933] text-white hover:text-[#090605] border border-white/15 transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
@@ -325,7 +325,7 @@ export default function HeroSection({
                     type="button"
                     onClick={() => setSlideIdx(nextIdx)}
                     aria-label="Next slide"
-                    className="p-1.5 rounded-full bg-[#090605]/80 hover:bg-[#FF9933] text-white hover:text-[#090605] border border-white/15 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[#090605]/80 hover:bg-[#FF9933] text-white hover:text-[#090605] border border-white/15 transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>

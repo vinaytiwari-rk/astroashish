@@ -511,7 +511,7 @@ export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [
     ],
     links: [
       { label: 'Watch Insights on @astroaashish YouTube', url: 'https://www.youtube.com/@astroaashish' },
-      { label: 'Check Your Lahiri Kundali Below', url: '#tools' },
+      { label: 'Check Your Lahiri Kundali Below', url: '#numerology-tool' },
     ],
     isVisible: true,
   },

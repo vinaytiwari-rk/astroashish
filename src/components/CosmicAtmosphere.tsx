@@ -170,14 +170,14 @@ export default function CosmicAtmosphere() {
         ctx.restore();
       };
 
-      const pulseA = 0.14 + 0.06 * Math.sin(t * 1.1);
-      const pulseB = 0.14 + 0.06 * Math.cos(t * 0.9);
-      drawSacredSwastik(w * 0.24, h * 0.34, 18, pulseA);
-      drawSacredSwastik(w * 0.88, h * 0.24, 20, pulseB);
-      drawSacredSwastik(w * 0.16, h * 0.84, 17, pulseB);
+      const pulseA = 0.20 + 0.08 * Math.sin(t * 1.1);
+      const pulseB = 0.20 + 0.08 * Math.cos(t * 0.9);
+      drawSacredSwastik(w * 0.22, h * 0.24, 18, pulseA);
+      drawSacredSwastik(w * 0.88, h * 0.22, 20, pulseB);
+      drawSacredSwastik(w * 0.14, h * 0.80, 17, pulseB);
 
       ctx.save();
-      ctx.font = '700 34px serif';
+      ctx.font = '700 36px serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = `rgba(255, 153, 51, ${pulseA.toFixed(2)})`;
