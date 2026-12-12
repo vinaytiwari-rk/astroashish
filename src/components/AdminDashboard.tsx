@@ -142,6 +142,7 @@ export default function AdminDashboard({
   const [tQuote, setTQuote] = useState('');
 
   // Gallery Form State
+  const [gEditId, setGEditId] = useState<string | null>(null);
   const [gImage, setGImage] = useState('');
   const [gCaption, setGCaption] = useState('');
   const [gCategory, setGCategory] = useState('Studio & Events');
@@ -488,20 +489,31 @@ export default function AdminDashboard({
     e.preventDefault();
     if (!supabase || !gImage) return;
     setBusy(true);
-    const { error } = await supabase.from('gallery_photos').insert({
-      image: gImage,
-      caption: gCaption,
-      category: gCategory,
-      is_visible: true,
-    });
+    const { error } = gEditId
+      ? await supabase
+          .from('gallery_photos')
+          .update({
+            image: gImage,
+            caption: gCaption,
+            category: gCategory,
+          })
+          .eq('id', gEditId)
+      : await supabase.from('gallery_photos').insert({
+          image: gImage,
+          caption: gCaption,
+          category: gCategory,
+          is_visible: true,
+        });
     setBusy(false);
     if (error) {
       setStatusMsg(`Gallery error: ${error.message}`);
     } else {
+      setGEditId(null);
       setGImage('');
       setGCaption('');
+      setGCategory('Studio & Events');
       await onRefresh();
-      setStatusMsg('Gallery photo published live!');
+      setStatusMsg(gEditId ? 'Gallery photo updated live!' : 'Gallery photo published live!');
     }
   };
 
@@ -1391,9 +1403,25 @@ export default function AdminDashboard({
                   onSubmit={saveGalleryPhoto}
                   className="lg:col-span-5 bg-[#140D09] border border-[#2E2019] rounded-2xl p-6 space-y-3"
                 >
-                  <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
-                    Add Photo to Gallery (with Caption)
-                  </h2>
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
+                      {gEditId ? 'Edit Gallery Photo' : 'Add Photo to Gallery (with Caption)'}
+                    </h2>
+                    {gEditId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGEditId(null);
+                          setGImage('');
+                          setGCaption('');
+                          setGCategory('Studio & Events');
+                        }}
+                        className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+                      >
+                        Cancel Edit
+                      </button>
+                    )}
+                  </div>
                   <label className="block cursor-pointer rounded-xl border border-dashed border-[#FF9933]/60 bg-[#090605] p-4 text-center text-xs text-[#FDE68A]">
                     <Upload className="w-5 h-5 mx-auto mb-1 text-[#FF9933]" />
                     <span>Upload Photo from Phone / PC</span>
@@ -1404,6 +1432,13 @@ export default function AdminDashboard({
                       className="hidden"
                     />
                   </label>
+                  {gImage && (
+                    <img
+                      src={gImage}
+                      alt="Gallery preview"
+                      className="w-full h-36 object-cover rounded-xl border border-[#2E2019]"
+                    />
+                  )}
                   <input
                     type="text"
                     required
@@ -1432,7 +1467,7 @@ export default function AdminDashboard({
                     disabled={busy}
                     className="w-full py-3 rounded-xl bg-[#FF9933] text-[#090605] font-bold text-sm cursor-pointer"
                   >
-                    Publish Photo to Gallery
+                    {gEditId ? 'Update Photo Live' : 'Publish Photo to Gallery'}
                   </button>
                 </form>
 
@@ -1456,28 +1491,62 @@ export default function AdminDashboard({
                           </span>
                           <p className="text-xs sm:text-sm text-white line-clamp-2">{g.caption}</p>
                         </div>
-                        {!isDefault && (
-                          <div className="flex gap-2">
-                            <button
-                              type="button"
-                              onClick={() => toggleVisibility('gallery_photos', g.id, g.isVisible)}
-                              className="p-2 rounded-lg bg-[#1F140E] cursor-pointer"
-                            >
-                              {visible ? (
-                                <Eye className="w-4 h-4 text-[#2ED573]" />
-                              ) : (
-                                <EyeOff className="w-4 h-4 text-zinc-400" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteItem('gallery_photos', g.id)}
-                              className="p-2 rounded-lg bg-red-950/60 text-red-300 cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        )}
+                        <div className="flex gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setGEditId(isDefault ? null : g.id);
+                              setGImage(g.image);
+                              setGCaption(g.caption);
+                              setGCategory(g.category);
+                              if (isDefault) {
+                                setStatusMsg(
+                                  'Loaded starter photo into form — click Publish Photo to Gallery to save your own copy.'
+                                );
+                              }
+                            }}
+                            title="Edit Photo & Caption"
+                            className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] hover:bg-[#2E2019] cursor-pointer"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isDefault) {
+                                setStatusMsg(
+                                  'Starter photos are replaced automatically as soon as you publish your first Gallery photo.'
+                                );
+                                return;
+                              }
+                              toggleVisibility('gallery_photos', g.id, g.isVisible);
+                            }}
+                            title={visible ? 'Hide from Website' : 'Show on Website'}
+                            className="p-2 rounded-lg bg-[#1F140E] cursor-pointer"
+                          >
+                            {visible ? (
+                              <Eye className="w-4 h-4 text-[#2ED573]" />
+                            ) : (
+                              <EyeOff className="w-4 h-4 text-zinc-400" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isDefault) {
+                                setStatusMsg(
+                                  'Starter photos are replaced automatically once you publish your own photo in Gallery.'
+                                );
+                                return;
+                              }
+                              deleteItem('gallery_photos', g.id);
+                            }}
+                            title="Delete Photo"
+                            className="p-2 rounded-lg bg-red-950/60 text-red-300 hover:bg-red-900/70 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
