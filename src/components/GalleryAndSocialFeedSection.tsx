@@ -43,6 +43,7 @@ export default function GalleryAndSocialFeedSection({
 }) {
   const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
   const [activeYouTubeId, setActiveYouTubeId] = useState<string | null>(null);
+  const [activeShortId, setActiveShortId] = useState<string | null>(null);
   const [ytRssItems, setYtRssItems] = useState<RssFeedItem[]>([]);
   const [igRssItems, setIgRssItems] = useState<RssFeedItem[]>([]);
   const [feedTab, setFeedTab] = useState<'youtube' | 'instagram'>('youtube');
@@ -112,6 +113,18 @@ export default function GalleryAndSocialFeedSection({
       link: 'https://www.youtube.com/watch?v=9Wz4RWeS-Y4',
       videoId: '9Wz4RWeS-Y4',
     },
+    {
+      title: 'Pt. Ashish Bhardwaj — Astro AV Guidance Video 3',
+      link: 'https://www.youtube.com/watch?v=sq3-win5HKw',
+      videoId: 'sq3-win5HKw',
+    },
+  ];
+
+  const defaultChannelShorts = [
+    { title: 'Astro AV Short 1', videoId: 'b5BjYIw2rnw' },
+    { title: 'Astro AV Short 2', videoId: 'O5IQWPY7l7M' },
+    { title: 'Astro AV Short 3', videoId: 'vvTzk8H2ImU' },
+    { title: 'Astro AV Short 4', videoId: 'IKM7KkswBps' },
   ];
 
   const rawCombinedYt = [
@@ -327,6 +340,70 @@ export default function GalleryAndSocialFeedSection({
                       </div>
                     </button>
                   ))}
+                </div>
+
+                {/* YouTube Shorts Section (9:16 Vertical Embeds) */}
+                <div className="pt-6 border-t border-[#2E2019] space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF9933]">
+                        Quick Astrology Reels
+                      </div>
+                      <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                        YouTube <em className="italic text-[#DC2626]">Shorts</em> (@astroaashish)
+                      </h3>
+                    </div>
+                    <a
+                      href={`${CONTACT.youtubeUrl}/shorts`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#140D09] border border-[#DC2626]/50 text-xs font-bold text-[#FDE68A] hover:bg-[#DC2626] hover:text-white transition-colors"
+                    >
+                      All Shorts on YouTube <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    {defaultChannelShorts.map((sh) => {
+                      const isPlaying = activeShortId === sh.videoId;
+                      return (
+                        <div
+                          key={sh.videoId}
+                          className="rounded-2xl overflow-hidden bg-[#140D09]/92 border border-[#2E2019] hover:border-[#DC2626] shadow-xl transition-all"
+                        >
+                          <div className="relative aspect-[9/16] bg-black overflow-hidden">
+                            {isPlaying ? (
+                              <iframe
+                                src={`https://www.youtube.com/embed/${sh.videoId}?autoplay=1&rel=0`}
+                                title={sh.title}
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                                className="w-full h-full border-0"
+                              />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setActiveShortId(sh.videoId)}
+                                className="w-full h-full relative group cursor-pointer"
+                              >
+                                <img
+                                  src={`https://i.ytimg.com/vi/${sh.videoId}/hqdefault.jpg`}
+                                  alt={sh.title}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                />
+                                <div className="absolute inset-0 bg-black/30 flex flex-col items-center justify-center gap-2">
+                                  <PlayCircle className="w-12 h-12 text-white drop-shadow-lg group-hover:scale-110 transition-transform" />
+                                  <span className="px-2.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold uppercase tracking-wider">
+                                    Short
+                                  </span>
+                                </div>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}
