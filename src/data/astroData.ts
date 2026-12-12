@@ -90,7 +90,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   showTestimonials: true,
   showBooking: true,
   gurujiPhotoUrl: '/images/pt-ashish-namaste.jpg',
-  youtubeChannelId: '',
+  youtubeChannelId: 'UCGHoE--UyhdOAk0E5lp86Ag',
   instagramFeedUrl: '',
   marqueeText: 'Astro AV Service — Align Your Energy. Balance Your Space. Transform Your Life.',
   heroSubtitle:

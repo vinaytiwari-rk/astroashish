@@ -47,11 +47,16 @@ export default function GalleryAndSocialFeedSection({
   const [igRssItems, setIgRssItems] = useState<RssFeedItem[]>([]);
   const [feedTab, setFeedTab] = useState<'youtube' | 'instagram'>('youtube');
 
+  const effectiveChannelId = (youtubeChannelId || 'UCGHoE--UyhdOAk0E5lp86Ag').trim();
+  const uploadsPlaylistId = effectiveChannelId.startsWith('UC')
+    ? `UU${effectiveChannelId.slice(2)}`
+    : '';
+
   useEffect(() => {
-    if (!youtubeChannelId) return;
-    const rssTarget = youtubeChannelId.startsWith('http')
-      ? youtubeChannelId
-      : `https://www.youtube.com/feeds/videos.xml?channel_id=${youtubeChannelId.trim()}`;
+    if (!effectiveChannelId) return;
+    const rssTarget = effectiveChannelId.startsWith('http')
+      ? effectiveChannelId
+      : `https://www.youtube.com/feeds/videos.xml?channel_id=${effectiveChannelId}`;
 
     fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssTarget)}`)
       .then((r) => r.json())
@@ -68,7 +73,7 @@ export default function GalleryAndSocialFeedSection({
         }
       })
       .catch(() => {});
-  }, [youtubeChannelId]);
+  }, [effectiveChannelId]);
 
   useEffect(() => {
     if (!instagramFeedUrl) return;
@@ -96,7 +101,20 @@ export default function GalleryAndSocialFeedSection({
   const manualYt = socialPosts.filter((p) => p.platform === 'youtube');
   const manualIg = socialPosts.filter((p) => p.platform === 'instagram');
 
-  const combinedYt = [
+  const defaultChannelVideos = [
+    {
+      title: 'Pt. Ashish Bhardwaj — Astro AV Guidance Video 1',
+      link: 'https://www.youtube.com/watch?v=int5VjLJvN8',
+      videoId: 'int5VjLJvN8',
+    },
+    {
+      title: 'Pt. Ashish Bhardwaj — Astro AV Guidance Video 2',
+      link: 'https://www.youtube.com/watch?v=9Wz4RWeS-Y4',
+      videoId: '9Wz4RWeS-Y4',
+    },
+  ];
+
+  const rawCombinedYt = [
     ...manualYt.map((m) => ({
       title: m.title || 'YouTube Video',
       link: m.url,
@@ -108,6 +126,8 @@ export default function GalleryAndSocialFeedSection({
       videoId: extractYouTubeId(r.link),
     })),
   ].filter((v) => v.videoId);
+
+  const combinedYt = rawCombinedYt.length > 0 ? rawCombinedYt : defaultChannelVideos;
 
   const combinedIg = [
     ...manualIg.map((m) => ({
@@ -225,83 +245,89 @@ export default function GalleryAndSocialFeedSection({
             {/* YOUTUBE IN-PAGE PLAYER + FEED */}
             {feedTab === 'youtube' && (
               <div className="space-y-8">
-                {activeYouTubeId && (
-                  <div className="rounded-2xl overflow-hidden border-2 border-[#FF9933]/60 bg-black shadow-2xl">
-                    <div className="flex items-center justify-between px-4 py-2.5 bg-[#140D09] border-b border-[#2E2019]">
-                      <span className="text-xs font-bold text-[#FDE68A]">
-                        Now Playing Inside Astro AV Service
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveYouTubeId(null)}
-                        className="text-xs text-zinc-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                {/* Embedded @astroaashish YouTube Player (Auto-updates via Uploads Playlist) */}
+                <div className="rounded-2xl overflow-hidden border-2 border-[#FF9933]/55 bg-black shadow-2xl">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#140D09] border-b border-[#2E2019]">
+                    <span className="text-xs font-bold text-[#FDE68A] inline-flex items-center gap-2">
+                      <YoutubeIcon className="w-4 h-4 text-[#DC2626]" />
+                      {activeYouTubeId
+                        ? 'Now Playing Inside Astro AV Service'
+                        : 'Latest Uploads from @astroaashish (Auto-Updated)'}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      {activeYouTubeId && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveYouTubeId(null)}
+                          className="text-xs text-zinc-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                        >
+                          <X className="w-4 h-4" /> Back to Channel Playlist
+                        </button>
+                      )}
+                      <a
+                        href={CONTACT.youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-bold text-[#FF9933] hover:text-[#FDE68A] inline-flex items-center gap-1"
                       >
-                        <X className="w-4 h-4" /> Close Player
-                      </button>
-                    </div>
-                    <div className="aspect-video w-full">
-                      <iframe
-                        src={`https://www.youtube.com/embed/${activeYouTubeId}?autoplay=1`}
-                        title="YouTube Player"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        className="w-full h-full"
-                      />
+                        Open Channel <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
                     </div>
                   </div>
-                )}
+                  <div className="aspect-video w-full">
+                    <iframe
+                      src={
+                        activeYouTubeId
+                          ? `https://www.youtube.com/embed/${activeYouTubeId}?autoplay=1&rel=0`
+                          : uploadsPlaylistId
+                            ? `https://www.youtube.com/embed/videoseries?list=${uploadsPlaylistId}&rel=0`
+                            : `https://www.youtube.com/embed/${combinedYt[0].videoId}?rel=0`
+                      }
+                      title="Pt. Ashish Bhardwaj — @astroaashish YouTube Channel"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full border-0"
+                    />
+                  </div>
+                </div>
 
-                {combinedYt.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {combinedYt.map((vid, idx) => (
-                      <button
-                        key={`${vid.videoId}-${idx}`}
-                        type="button"
-                        onClick={() => setActiveYouTubeId(vid.videoId!)}
-                        className="group text-left rounded-2xl overflow-hidden bg-[#140D09]/92 border border-[#2E2019] hover:border-[#DC2626] shadow-lg transition-all cursor-pointer"
-                      >
-                        <div className="relative aspect-video bg-black overflow-hidden">
-                          <img
-                            src={`https://i.ytimg.com/vi/${vid.videoId}/hqdefault.jpg`}
-                            alt={vid.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                          <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                            <PlayCircle className="w-14 h-14 text-white drop-shadow-lg group-hover:scale-110 transition-transform" />
-                          </div>
-                        </div>
-                        <div className="p-4">
-                          <div className="font-serif font-bold text-base text-white line-clamp-2">
-                            {vid.title}
-                          </div>
-                          <div className="text-xs text-[#FF9933] mt-1 font-semibold">
-                            Tap to Play Inside Website ▶
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="rounded-2xl bg-[#140D09]/92 border border-[#2E2019] p-8 text-center space-y-4">
-                    <YoutubeIcon className="w-10 h-10 text-[#DC2626] mx-auto" />
-                    <h3 className="font-serif text-2xl font-bold text-white">
-                      YouTube Live Feed Ready (@astroaashish)
-                    </h3>
-                    <p className="text-xs sm:text-sm text-zinc-300 max-w-xl mx-auto">
-                      Add your YouTube Channel ID (for automatic RSS updates) or paste any
-                      YouTube Video / Shorts links in <strong>/admin → YouTube &amp; IG Feed</strong>{' '}
-                      to play them directly here inside the website.
-                    </p>
-                    <a
-                      href={CONTACT.youtubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#DC2626] text-white text-xs font-bold"
+                {/* Clickable Video Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {combinedYt.map((vid, idx) => (
+                    <button
+                      key={`${vid.videoId}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setActiveYouTubeId(vid.videoId!);
+                        document.getElementById('live-feed')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className={`group text-left rounded-2xl overflow-hidden bg-[#140D09]/92 border shadow-lg transition-all cursor-pointer ${
+                        activeYouTubeId === vid.videoId
+                          ? 'border-[#FF9933]'
+                          : 'border-[#2E2019] hover:border-[#DC2626]'
+                      }`}
                     >
-                      Open @astroaashish on YouTube <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                )}
+                      <div className="relative aspect-video bg-black overflow-hidden">
+                        <img
+                          src={`https://i.ytimg.com/vi/${vid.videoId}/hqdefault.jpg`}
+                          alt={vid.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                          <PlayCircle className="w-14 h-14 text-white drop-shadow-lg group-hover:scale-110 transition-transform" />
+                        </div>
+                      </div>
+                      <div className="p-4">
+                        <div className="font-serif font-bold text-base text-white line-clamp-2">
+                          {vid.title}
+                        </div>
+                        <div className="text-xs text-[#FF9933] mt-1 font-semibold">
+                          Tap to Play Inside Website ▶
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
