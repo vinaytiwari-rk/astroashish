@@ -1,7 +1,19 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Clock, ArrowRight, X, ShieldAlert, ExternalLink, Link2 } from 'lucide-react';
+import {
+  BookOpen,
+  Clock,
+  ArrowRight,
+  X,
+  ShieldAlert,
+  ExternalLink,
+  Link2,
+  Share2,
+  Copy,
+  Check,
+  MessageCircle,
+} from 'lucide-react';
 import {
   CONSULTATION_STEPS,
   KNOWLEDGE_ARTICLES,
@@ -14,6 +26,50 @@ export default function KnowledgeAndProcessSection({
   articles?: KnowledgeArticle[];
 }) {
   const [activeArticle, setActiveArticle] = useState<KnowledgeArticle | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const getArticleUrl = (art: KnowledgeArticle) => {
+    const base = `${window.location.origin}${window.location.pathname}`;
+    return `${base}?article=${encodeURIComponent(art.id)}#knowledge-centre`;
+  };
+
+  const handleCopyArticleLink = async (art: KnowledgeArticle) => {
+    const url = getArticleUrl(art);
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.prompt('Copy article link:', url);
+    }
+    setCopiedId(art.id);
+    setTimeout(() => setCopiedId((prev) => (prev === art.id ? null : prev)), 2200);
+  };
+
+  const handleNativeShare = async (art: KnowledgeArticle) => {
+    const url = getArticleUrl(art);
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: art.title,
+          text: art.summary || `${art.title} — Astro AV Service`,
+          url,
+        });
+        return;
+      } catch {
+        // User cancelled or share failed; fall through to copy
+      }
+    }
+    handleCopyArticleLink(art);
+  };
+
+  // Auto-open article when visiting a shared ?article=<id> URL
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const artId = params.get('article');
+    if (artId && !activeArticle) {
+      const match = articles.find((a) => a.id === artId);
+      if (match) setActiveArticle(match);
+    }
+  }, [articles, activeArticle]);
 
   useEffect(() => {
     if (!activeArticle) return;
@@ -142,12 +198,30 @@ export default function KnowledgeAndProcessSection({
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-[#FF9933] group-hover:translate-x-1 transition-transform">
                     Read Article <ArrowRight className="w-3.5 h-3.5" />
                   </span>
-                  {art.links && art.links.length > 0 && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
-                      <Link2 className="w-3 h-3 text-[#FFB35C]" />
-                      {art.links.length} link{art.links.length > 1 ? 's' : ''}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {art.links && art.links.length > 0 && (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+                        <Link2 className="w-3 h-3 text-[#FFB35C]" />
+                        {art.links.length}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleNativeShare(art);
+                      }}
+                      aria-label={`Share ${art.title}`}
+                      title="Share Article"
+                      className="p-1.5 rounded-lg bg-[#090605] border border-[#2E2019] hover:border-[#FF9933] text-zinc-300 hover:text-[#FDE68A] transition-colors cursor-pointer"
+                    >
+                      {copiedId === art.id ? (
+                        <Check className="w-3.5 h-3.5 text-[#2ED573]" />
+                      ) : (
+                        <Share2 className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               </motion.button>
             ))}
@@ -274,6 +348,63 @@ export default function KnowledgeAndProcessSection({
                           </div>
                         </div>
                       )}
+
+                      {/* Share Article Bar */}
+                      <div className="pt-5 mt-5 border-t border-[#2E2019] space-y-2.5">
+                        <div className="text-xs font-bold uppercase tracking-wider text-[#FDE68A] flex items-center gap-1.5">
+                          <Share2 className="w-3.5 h-3.5 text-[#FF9933]" />
+                          Share This Article
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <a
+                            href={`https://wa.me/?text=${encodeURIComponent(
+                              `${activeArticle.title}\n${activeArticle.summary || ''}\nRead here: ${getArticleUrl(activeArticle)}`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366]/15 border border-[#25D366]/40 hover:bg-[#25D366]/25 text-xs font-bold text-[#25D366] transition-colors"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            WhatsApp
+                          </a>
+                          <a
+                            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                              getArticleUrl(activeArticle)
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1877F2]/15 border border-[#1877F2]/40 hover:bg-[#1877F2]/25 text-xs font-bold text-[#60A5FA] transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Facebook
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyArticleLink(activeArticle)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#090605] border border-[#FF9933]/40 hover:border-[#FF9933] text-xs font-bold text-[#FDE68A] transition-colors cursor-pointer"
+                          >
+                            {copiedId === activeArticle.id ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-[#2ED573]" />
+                                <span className="text-[#2ED573]">Link Copied!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5 text-[#FF9933]" />
+                                Copy Link
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleNativeShare(activeArticle)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1F140E] border border-[#2E2019] hover:border-[#FF9933] text-xs font-bold text-zinc-200 transition-colors cursor-pointer"
+                          >
+                            <Share2 className="w-3.5 h-3.5 text-[#FF9933]" />
+                            More Options
+                          </button>
+                        </div>
+                      </div>
 
                       <div className="pt-4">
                         <button
