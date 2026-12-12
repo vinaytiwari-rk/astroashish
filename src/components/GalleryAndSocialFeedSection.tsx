@@ -44,14 +44,16 @@ export default function GalleryAndSocialFeedSection({
   const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
   const [activeYouTubeId, setActiveYouTubeId] = useState<string | null>(null);
   const [activeShortId, setActiveShortId] = useState<string | null>(null);
+  const [ytMode, setYtMode] = useState<'all' | 'shorts' | 'videos'>('all');
   const [ytRssItems, setYtRssItems] = useState<RssFeedItem[]>([]);
   const [igRssItems, setIgRssItems] = useState<RssFeedItem[]>([]);
   const [feedTab, setFeedTab] = useState<'youtube' | 'instagram'>('youtube');
 
   const effectiveChannelId = (youtubeChannelId || 'UCGHoE--UyhdOAk0E5lp86Ag').trim();
-  const uploadsPlaylistId = effectiveChannelId.startsWith('UC')
-    ? `UU${effectiveChannelId.slice(2)}`
-    : '';
+  const channelSuffix = effectiveChannelId.startsWith('UC') ? effectiveChannelId.slice(2) : '';
+  const uploadsPlaylistId = channelSuffix ? `UU${channelSuffix}` : '';
+  const shortsPlaylistId = channelSuffix ? `UUSH${channelSuffix}` : '';
+  const videosPlaylistId = channelSuffix ? `UULF${channelSuffix}` : '';
 
   useEffect(() => {
     if (!effectiveChannelId) return;
@@ -255,17 +257,52 @@ export default function GalleryAndSocialFeedSection({
               </div>
             </div>
 
-            {/* YOUTUBE IN-PAGE PLAYER + FEED */}
+            {/* YOUTUBE AUTO-UPDATING REELS & VIDEOS FEED */}
             {feedTab === 'youtube' && (
               <div className="space-y-8">
-                {/* Embedded @astroaashish YouTube Player (Auto-updates via Uploads Playlist) */}
+                {/* Auto-Updating Mode Switcher */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex flex-wrap items-center gap-2 p-1 rounded-full bg-[#140D09] border border-[#2E2019]">
+                    {[
+                      { id: 'all', label: 'All Uploads (Auto)' },
+                      { id: 'shorts', label: 'Shorts Reels (Auto)' },
+                      { id: 'videos', label: 'Full Videos (Auto)' },
+                    ].map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => {
+                          setYtMode(m.id as 'all' | 'shorts' | 'videos');
+                          setActiveYouTubeId(null);
+                        }}
+                        className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                          ytMode === m.id
+                            ? 'bg-[#DC2626] text-white shadow'
+                            : 'text-zinc-300 hover:text-white'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#2ED573] inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#2ED573] animate-pulse" />
+                    Auto-syncs with @astroaashish
+                  </span>
+                </div>
+
+                {/* Main Embedded Auto-Updating YouTube Player */}
                 <div className="rounded-2xl overflow-hidden border-2 border-[#FF9933]/55 bg-black shadow-2xl">
                   <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#140D09] border-b border-[#2E2019]">
                     <span className="text-xs font-bold text-[#FDE68A] inline-flex items-center gap-2">
                       <YoutubeIcon className="w-4 h-4 text-[#DC2626]" />
                       {activeYouTubeId
                         ? 'Now Playing Inside Astro AV Service'
-                        : 'Latest Uploads from @astroaashish (Auto-Updated)'}
+                        : ytMode === 'shorts'
+                          ? 'Auto-Updated Shorts Playlist (@astroaashish)'
+                          : ytMode === 'videos'
+                            ? 'Auto-Updated Full Videos Playlist (@astroaashish)'
+                            : 'Latest Uploads from @astroaashish (Auto-Updated)'}
                     </span>
                     <div className="flex items-center gap-3">
                       {activeYouTubeId && (
@@ -274,7 +311,7 @@ export default function GalleryAndSocialFeedSection({
                           onClick={() => setActiveYouTubeId(null)}
                           className="text-xs text-zinc-300 hover:text-white flex items-center gap-1 cursor-pointer"
                         >
-                          <X className="w-4 h-4" /> Back to Channel Playlist
+                          <X className="w-4 h-4" /> Back to Auto Playlist
                         </button>
                       )}
                       <a
@@ -287,16 +324,21 @@ export default function GalleryAndSocialFeedSection({
                       </a>
                     </div>
                   </div>
-                  <div className="aspect-video w-full">
+                  <div className={ytMode === 'shorts' && !activeYouTubeId ? 'max-w-[380px] mx-auto aspect-[9/16] bg-black' : 'aspect-video w-full'}>
                     <iframe
+                      key={`${activeYouTubeId || ytMode}`}
                       src={
                         activeYouTubeId
                           ? `https://www.youtube.com/embed/${activeYouTubeId}?autoplay=1&rel=0`
-                          : uploadsPlaylistId
-                            ? `https://www.youtube.com/embed/videoseries?list=${uploadsPlaylistId}&rel=0`
-                            : `https://www.youtube.com/embed/${combinedYt[0].videoId}?rel=0`
+                          : ytMode === 'shorts' && shortsPlaylistId
+                            ? `https://www.youtube.com/embed/videoseries?list=${shortsPlaylistId}&rel=0`
+                            : ytMode === 'videos' && videosPlaylistId
+                              ? `https://www.youtube.com/embed/videoseries?list=${videosPlaylistId}&rel=0`
+                              : uploadsPlaylistId
+                                ? `https://www.youtube.com/embed/videoseries?list=${uploadsPlaylistId}&rel=0`
+                                : `https://www.youtube.com/embed/${combinedYt[0].videoId}?rel=0`
                       }
-                      title="Pt. Ashish Bhardwaj — @astroaashish YouTube Channel"
+                      title="Pt. Ashish Bhardwaj — @astroaashish YouTube Auto Feed"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
                       className="w-full h-full border-0"
@@ -304,53 +346,15 @@ export default function GalleryAndSocialFeedSection({
                   </div>
                 </div>
 
-                {/* Clickable Video Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {combinedYt.map((vid, idx) => (
-                    <button
-                      key={`${vid.videoId}-${idx}`}
-                      type="button"
-                      onClick={() => {
-                        setActiveYouTubeId(vid.videoId!);
-                        document.getElementById('live-feed')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className={`group text-left rounded-2xl overflow-hidden bg-[#140D09]/92 border shadow-lg transition-all cursor-pointer ${
-                        activeYouTubeId === vid.videoId
-                          ? 'border-[#FF9933]'
-                          : 'border-[#2E2019] hover:border-[#DC2626]'
-                      }`}
-                    >
-                      <div className="relative aspect-video bg-black overflow-hidden">
-                        <img
-                          src={`https://i.ytimg.com/vi/${vid.videoId}/hqdefault.jpg`}
-                          alt={vid.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                          <PlayCircle className="w-14 h-14 text-white drop-shadow-lg group-hover:scale-110 transition-transform" />
-                        </div>
-                      </div>
-                      <div className="p-4">
-                        <div className="font-serif font-bold text-base text-white line-clamp-2">
-                          {vid.title}
-                        </div>
-                        <div className="text-xs text-[#FF9933] mt-1 font-semibold">
-                          Tap to Play Inside Website ▶
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                {/* YouTube Shorts Section (9:16 Vertical Embeds) */}
-                <div className="pt-6 border-t border-[#2E2019] space-y-5">
+                {/* Swipeable Reels-Style Strip (Vertical 9:16 Auto-Updated Shorts & Videos) */}
+                <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-0.5">
                       <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF9933]">
-                        Quick Astrology Reels
+                        Swipe &amp; Play Inside Website
                       </div>
                       <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
-                        YouTube <em className="italic text-[#DC2626]">Shorts</em> (@astroaashish)
+                        Reels &amp; <em className="italic text-[#DC2626]">Shorts</em> Feed (@astroaashish)
                       </h3>
                     </div>
                     <a
@@ -363,46 +367,68 @@ export default function GalleryAndSocialFeedSection({
                     </a>
                   </div>
 
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                    {defaultChannelShorts.map((sh) => {
-                      const isPlaying = activeShortId === sh.videoId;
-                      return (
-                        <div
-                          key={sh.videoId}
-                          className="rounded-2xl overflow-hidden bg-[#140D09]/92 border border-[#2E2019] hover:border-[#DC2626] shadow-xl transition-all"
-                        >
-                          <div className="relative aspect-[9/16] bg-black overflow-hidden">
-                            {isPlaying ? (
-                              <iframe
-                                src={`https://www.youtube.com/embed/${sh.videoId}?autoplay=1&rel=0`}
-                                title={sh.title}
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                                className="w-full h-full border-0"
-                              />
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setActiveShortId(sh.videoId)}
-                                className="w-full h-full relative group cursor-pointer"
-                              >
-                                <img
-                                  src={`https://i.ytimg.com/vi/${sh.videoId}/hqdefault.jpg`}
-                                  alt={sh.title}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
+                    {[
+                      ...defaultChannelShorts.map((s) => ({ ...s, kind: 'Short' })),
+                      ...combinedYt.map((v) => ({
+                        title: v.title,
+                        videoId: v.videoId!,
+                        kind: 'Video',
+                      })),
+                    ]
+                      .filter(
+                        (item, idx, arr) =>
+                          arr.findIndex((x) => x.videoId === item.videoId) === idx
+                      )
+                      .map((sh) => {
+                        const isPlaying = activeShortId === sh.videoId;
+                        return (
+                          <div
+                            key={sh.videoId}
+                            className="snap-start shrink-0 w-[210px] sm:w-[235px] rounded-2xl overflow-hidden bg-[#140D09]/92 border border-[#2E2019] hover:border-[#FF9933] shadow-xl transition-all"
+                          >
+                            <div className="relative aspect-[9/16] bg-black overflow-hidden">
+                              {isPlaying ? (
+                                <iframe
+                                  src={`https://www.youtube.com/embed/${sh.videoId}?autoplay=1&rel=0`}
+                                  title={sh.title}
+                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                  allowFullScreen
+                                  className="w-full h-full border-0"
                                 />
-                                <div className="absolute inset-0 bg-black/30 flex flex-col items-center justify-center gap-2">
-                                  <PlayCircle className="w-12 h-12 text-white drop-shadow-lg group-hover:scale-110 transition-transform" />
-                                  <span className="px-2.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold uppercase tracking-wider">
-                                    Short
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveShortId(sh.videoId)}
+                                  className="w-full h-full relative group cursor-pointer text-left"
+                                >
+                                  <img
+                                    src={`https://i.ytimg.com/vi/${sh.videoId}/hqdefault.jpg`}
+                                    alt={sh.title}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                  />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/20" />
+                                  <span
+                                    className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white ${
+                                      sh.kind === 'Short' ? 'bg-[#DC2626]' : 'bg-[#FF9933] text-[#090605]'
+                                    }`}
+                                  >
+                                    {sh.kind}
                                   </span>
-                                </div>
-                              </button>
-                            )}
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <PlayCircle className="w-12 h-12 text-white drop-shadow-lg group-hover:scale-110 transition-transform" />
+                                  </div>
+                                  <div className="absolute inset-x-0 bottom-0 p-3">
+                                    <p className="text-xs font-bold text-white line-clamp-2 leading-snug">
+                                      {sh.title}
+                                    </p>
+                                  </div>
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
                   </div>
                 </div>
               </div>
