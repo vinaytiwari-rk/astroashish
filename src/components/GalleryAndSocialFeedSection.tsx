@@ -367,30 +367,34 @@ export default function GalleryAndSocialFeedSection({
                     </a>
                   </div>
 
-                  <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
-                    {[
-                      ...defaultChannelShorts.map((s) => ({ ...s, kind: 'Short' })),
-                      ...combinedYt.map((v) => ({
-                        title: v.title,
-                        videoId: v.videoId!,
-                        kind: 'Video',
-                      })),
-                    ]
-                      .filter(
-                        (item, idx, arr) =>
-                          arr.findIndex((x) => x.videoId === item.videoId) === idx
-                      )
-                      .map((sh) => {
-                        const isPlaying = activeShortId === sh.videoId;
-                        return (
-                          <div
-                            key={sh.videoId}
-                            className="snap-start shrink-0 w-[210px] sm:w-[235px] rounded-2xl overflow-hidden bg-[#140D09]/92 border border-[#2E2019] hover:border-[#FF9933] shadow-xl transition-all"
-                          >
-                            <div className="relative aspect-[9/16] bg-black overflow-hidden">
+                  <div className="relative flex items-center justify-center gap-4">
+                    {/* Vertical Phone-Style Reels Scroller (Snap Y — Just like Instagram Reels / YouTube Shorts) */}
+                    <div
+                      id="vertical-reels-scroller"
+                      className="w-full max-w-[360px] h-[580px] sm:h-[620px] overflow-y-scroll snap-y snap-mandatory rounded-[2rem] border-2 border-[#FF9933]/55 bg-black shadow-[0_25px_70px_-15px_rgba(255,153,51,0.28)]"
+                    >
+                      {[
+                        ...defaultChannelShorts.map((s) => ({ ...s, kind: 'Short' })),
+                        ...combinedYt.map((v) => ({
+                          title: v.title,
+                          videoId: v.videoId!,
+                          kind: 'Video',
+                        })),
+                      ]
+                        .filter(
+                          (item, idx, arr) =>
+                            arr.findIndex((x) => x.videoId === item.videoId) === idx
+                        )
+                        .map((sh) => {
+                          const isPlaying = activeShortId === sh.videoId;
+                          return (
+                            <div
+                              key={sh.videoId}
+                              className="relative w-full h-full snap-start snap-always shrink-0 bg-black overflow-hidden"
+                            >
                               {isPlaying ? (
                                 <iframe
-                                  src={`https://www.youtube.com/embed/${sh.videoId}?autoplay=1&rel=0`}
+                                  src={`https://www.youtube.com/embed/${sh.videoId}?autoplay=1&rel=0&playsinline=1`}
                                   title={sh.title}
                                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                   allowFullScreen
@@ -407,28 +411,61 @@ export default function GalleryAndSocialFeedSection({
                                     alt={sh.title}
                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                   />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/20" />
-                                  <span
-                                    className={`absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white ${
-                                      sh.kind === 'Short' ? 'bg-[#DC2626]' : 'bg-[#FF9933] text-[#090605]'
-                                    }`}
-                                  >
-                                    {sh.kind}
-                                  </span>
-                                  <div className="absolute inset-0 flex items-center justify-center">
-                                    <PlayCircle className="w-12 h-12 text-white drop-shadow-lg group-hover:scale-110 transition-transform" />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30" />
+                                  <div className="absolute top-4 inset-x-4 flex items-center justify-between">
+                                    <span
+                                      className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                                        sh.kind === 'Short'
+                                          ? 'bg-[#DC2626] text-white'
+                                          : 'bg-[#FF9933] text-[#090605]'
+                                      }`}
+                                    >
+                                      {sh.kind} • @astroaashish
+                                    </span>
                                   </div>
-                                  <div className="absolute inset-x-0 bottom-0 p-3">
-                                    <p className="text-xs font-bold text-white line-clamp-2 leading-snug">
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <PlayCircle className="w-16 h-16 text-white drop-shadow-xl group-hover:scale-110 transition-transform" />
+                                  </div>
+                                  <div className="absolute inset-x-0 bottom-0 p-5 space-y-1.5">
+                                    <p className="font-serif text-lg font-bold text-white leading-snug line-clamp-2">
                                       {sh.title}
+                                    </p>
+                                    <p className="text-[11px] font-semibold text-[#FDE68A]">
+                                      Tap to Play • Scroll up/down for next reel ↑↓
                                     </p>
                                   </div>
                                 </button>
                               )}
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                    </div>
+
+                    {/* Side Up / Down Scroll Buttons (Desktop Helper) */}
+                    <div className="hidden sm:flex flex-col gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const el = document.getElementById('vertical-reels-scroller');
+                          el?.scrollBy({ top: -el.clientHeight, behavior: 'smooth' });
+                        }}
+                        aria-label="Previous Reel"
+                        className="w-11 h-11 rounded-full bg-[#140D09] border border-[#FF9933]/40 hover:bg-[#FF9933] text-[#FDE68A] hover:text-[#090605] font-bold text-lg transition-colors cursor-pointer"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const el = document.getElementById('vertical-reels-scroller');
+                          el?.scrollBy({ top: el.clientHeight, behavior: 'smooth' });
+                        }}
+                        aria-label="Next Reel"
+                        className="w-11 h-11 rounded-full bg-[#140D09] border border-[#FF9933]/40 hover:bg-[#FF9933] text-[#FDE68A] hover:text-[#090605] font-bold text-lg transition-colors cursor-pointer"
+                      >
+                        ↓
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
