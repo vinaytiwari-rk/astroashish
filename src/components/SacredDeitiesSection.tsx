@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Flame, Sparkles, Compass, X, BookOpen, MessageCircle } from 'lucide-react';
 import { buildWhatsAppUrl } from '../data/astroData';
@@ -225,6 +226,20 @@ export default function SacredDeitiesSection() {
   const [activeDeity, setActiveDeity] = useState<DeityInfo | null>(null);
   const [sadhanaTab, setSadhanaTab] = useState<SadhanaTab>('aarti');
 
+  useEffect(() => {
+    if (!activeDeity) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveDeity(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeDeity]);
+
   const openDeity = (deity: DeityInfo, tab: SadhanaTab = 'aarti') => {
     setActiveDeity(deity);
     setSadhanaTab(tab);
@@ -310,154 +325,173 @@ export default function SacredDeitiesSection() {
         </div>
       </div>
 
-      {/* Interactive Aarti, Dhyan Mantra & Grah Remedies Modal */}
-      <AnimatePresence>
-        {activeDeity && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveDeity(null)}
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 16 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#140D09] border-2 border-[#FF9933] text-white shadow-2xl p-6 sm:p-8 space-y-5"
-            >
-              <button
-                type="button"
+      {/* Interactive Aarti, Dhyan Mantra & Grah Remedies Modal (Portal above Navbar) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {activeDeity && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 onClick={() => setActiveDeity(null)}
-                aria-label="Close modal"
-                className="absolute top-4 right-4 p-2 rounded-full bg-[#090605] border border-[#2E2019] text-zinc-300 hover:text-white cursor-pointer"
+                className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
               >
-                <X className="w-5 h-5" />
-              </button>
-
-              <div className="flex items-center gap-4 pr-10">
-                <img
-                  src={activeDeity.image}
-                  alt={activeDeity.name}
-                  className="w-16 h-16 rounded-2xl object-cover border border-[#FF9933]/40 shrink-0"
-                />
-                <div>
-                  <div className={`text-[11px] font-bold uppercase tracking-wider ${activeDeity.badgeColor}`}>
-                    {activeDeity.planet}
-                  </div>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
-                    {activeDeity.name}
-                  </h3>
-                  <div className="text-xs font-semibold text-[#FDE68A]">{activeDeity.mantra}</div>
-                </div>
-              </div>
-
-              {/* Tab Switcher */}
-              <div className="flex flex-wrap gap-2 border-b border-[#2E2019] pb-3">
-                {[
-                  { id: 'aarti', label: 'Aarti', icon: Flame },
-                  { id: 'dhyan', label: 'Dhyan Mantra', icon: BookOpen },
-                  { id: 'remedies', label: 'Grah / Planet Remedies', icon: Compass },
-                ].map((t) => {
-                  const Icon = t.icon;
-                  const active = sadhanaTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setSadhanaTab(t.id as SadhanaTab)}
-                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#FF9933] text-[#090605]'
-                          : 'bg-[#090605] text-zinc-300 border border-[#2E2019] hover:border-[#FF9933]/50'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      {t.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Tab Content */}
-              {sadhanaTab === 'aarti' && (
-                <div className="space-y-3">
-                  <h4 className="font-serif text-lg font-bold text-[#FDE68A]">
-                    {activeDeity.aartiTitle}
-                  </h4>
-                  <div className="rounded-2xl bg-[#090605] border border-[#2E2019] p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm text-zinc-200 leading-relaxed">
-                    {activeDeity.aartiVerses.map((line, i) => (
-                      <p key={i} className="border-b border-[#2E2019]/50 pb-2 last:border-0 last:pb-0">
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {sadhanaTab === 'dhyan' && (
-                <div className="space-y-4">
-                  <div className="rounded-2xl bg-[#090605] border border-[#FF9933]/35 p-5 space-y-3">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF9933]">
-                      Sacred Dhyan Mantra
-                    </div>
-                    <p className="font-serif italic text-base sm:text-lg text-[#FDE68A] leading-relaxed">
-                      {activeDeity.dhyanMantra}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-[#090605]/70 border border-[#2E2019] p-4 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                    <strong className="text-white">Meaning &amp; Meditation Focus:</strong>{' '}
-                    {activeDeity.dhyanMeaning}
-                  </div>
-                </div>
-              )}
-
-              {sadhanaTab === 'remedies' && (
-                <div className="space-y-4">
-                  <div className="rounded-2xl bg-[#090605] border border-[#2E2019] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                    <div>
-                      <span className="text-zinc-400">Associated Grahas: </span>
-                      <strong className="text-[#FF9933]">{activeDeity.grahRemedies.planets}</strong>
-                    </div>
-                    <div>
-                      <span className="text-zinc-400">Auspicious Day: </span>
-                      <strong className="text-[#2ED573]">{activeDeity.grahRemedies.auspiciousDay}</strong>
-                    </div>
-                  </div>
-                  <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-200">
-                    {activeDeity.grahRemedies.remedies.map((rem, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2.5 rounded-xl bg-[#090605]/80 border border-[#2E2019] p-3.5"
-                      >
-                        <span className="w-5 h-5 rounded-full bg-[#FF9933]/20 text-[#FF9933] font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                          {i + 1}
-                        </span>
-                        <span className="leading-relaxed">{rem}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                <a
-                  href={buildWhatsAppUrl(
-                    `Namaste Pt. Ashish Bhardwaj! I would like personal Grah / Puja & Mantra guidance for ${activeDeity.name} (${activeDeity.planet}) from Astro AV Service.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#FF9933] hover:bg-[#FFB35C] text-[#090605] font-bold text-xs sm:text-sm transition-colors"
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: 16 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 16 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-2xl max-h-[86vh] flex flex-col rounded-3xl bg-[#140D09] border-2 border-[#FF9933] text-white shadow-2xl overflow-hidden"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  Consult Pt. Ashish for Personal Grah Remedy
-                </a>
-              </div>
-            </motion.div>
-          </motion.div>
+                  {/* Sticky Header with Prominent Close Button */}
+                  <div className="shrink-0 flex items-center justify-between gap-4 px-5 sm:px-7 py-4 bg-[#1A110C] border-b border-[#2E2019]">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <img
+                        src={activeDeity.image}
+                        alt={activeDeity.name}
+                        className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-[#FF9933]/40 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className={`text-[10px] font-bold uppercase tracking-wider truncate ${activeDeity.badgeColor}`}>
+                          {activeDeity.planet}
+                        </div>
+                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-white truncate">
+                          {activeDeity.name}
+                        </h3>
+                        <div className="text-[11px] font-semibold text-[#FDE68A] truncate">
+                          {activeDeity.mantra}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveDeity(null)}
+                      aria-label="Close modal"
+                      className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#090605] border border-[#FF9933]/50 text-[#FDE68A] hover:bg-[#FF9933] hover:text-[#090605] text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                      <span className="hidden sm:inline">Close</span>
+                    </button>
+                  </div>
+
+                  {/* Scrollable Body */}
+                  <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5">
+                    {/* Tab Switcher */}
+                    <div className="flex flex-wrap gap-2 border-b border-[#2E2019] pb-3">
+                      {[
+                        { id: 'aarti', label: 'Aarti', icon: Flame },
+                        { id: 'dhyan', label: 'Dhyan Mantra', icon: BookOpen },
+                        { id: 'remedies', label: 'Grah / Planet Remedies', icon: Compass },
+                      ].map((t) => {
+                        const Icon = t.icon;
+                        const active = sadhanaTab === t.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setSadhanaTab(t.id as SadhanaTab)}
+                            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-[#FF9933] text-[#090605]'
+                                : 'bg-[#090605] text-zinc-300 border border-[#2E2019] hover:border-[#FF9933]/50'
+                            }`}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                            {t.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Tab Content */}
+                    {sadhanaTab === 'aarti' && (
+                      <div className="space-y-3">
+                        <h4 className="font-serif text-lg font-bold text-[#FDE68A]">
+                          {activeDeity.aartiTitle}
+                        </h4>
+                        <div className="rounded-2xl bg-[#090605] border border-[#2E2019] p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                          {activeDeity.aartiVerses.map((line, i) => (
+                            <p key={i} className="border-b border-[#2E2019]/50 pb-2 last:border-0 last:pb-0">
+                              {line}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {sadhanaTab === 'dhyan' && (
+                      <div className="space-y-4">
+                        <div className="rounded-2xl bg-[#090605] border border-[#FF9933]/35 p-5 space-y-3">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF9933]">
+                            Sacred Dhyan Mantra
+                          </div>
+                          <p className="font-serif italic text-base sm:text-lg text-[#FDE68A] leading-relaxed">
+                            {activeDeity.dhyanMantra}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-[#090605]/70 border border-[#2E2019] p-4 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                          <strong className="text-white">Meaning &amp; Meditation Focus:</strong>{' '}
+                          {activeDeity.dhyanMeaning}
+                        </div>
+                      </div>
+                    )}
+
+                    {sadhanaTab === 'remedies' && (
+                      <div className="space-y-4">
+                        <div className="rounded-2xl bg-[#090605] border border-[#2E2019] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                          <div>
+                            <span className="text-zinc-400">Associated Grahas: </span>
+                            <strong className="text-[#FF9933]">{activeDeity.grahRemedies.planets}</strong>
+                          </div>
+                          <div>
+                            <span className="text-zinc-400">Auspicious Day: </span>
+                            <strong className="text-[#2ED573]">{activeDeity.grahRemedies.auspiciousDay}</strong>
+                          </div>
+                        </div>
+                        <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-200">
+                          {activeDeity.grahRemedies.remedies.map((rem, i) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-2.5 rounded-xl bg-[#090605]/80 border border-[#2E2019] p-3.5"
+                            >
+                              <span className="w-5 h-5 rounded-full bg-[#FF9933]/20 text-[#FF9933] font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                                {i + 1}
+                              </span>
+                              <span className="leading-relaxed">{rem}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+                      <a
+                        href={buildWhatsAppUrl(
+                          `Namaste Pt. Ashish Bhardwaj! I would like personal Grah / Puja & Mantra guidance for ${activeDeity.name} (${activeDeity.planet}) from Astro AV Service.`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#FF9933] hover:bg-[#FFB35C] text-[#090605] font-bold text-xs sm:text-sm transition-colors"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        Consult Pt. Ashish for Personal Grah Remedy
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setActiveDeity(null)}
+                        className="py-3 px-5 rounded-xl bg-[#090605] border border-[#2E2019] hover:border-[#FF9933] text-zinc-200 font-bold text-xs sm:text-sm cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }

@@ -15,8 +15,11 @@ import {
   Sliders,
   Shield,
   Link2,
+  Printer,
+  X,
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
+import RichArticleEditor from './RichArticleEditor';
 import {
   supabase,
   isSupabaseConfigured,
@@ -551,10 +554,13 @@ export default function AdminDashboard({
     if (!supabase || !aTitle.trim()) return;
     setBusy(true);
     const id = aEditId || `article-${Date.now()}`;
-    const paragraphs = aBody
-      .split(/\n+/)
-      .map((line) => line.trim())
-      .filter(Boolean);
+    const isHtml = /<[a-z][\s\S]*>/i.test(aBody);
+    const contentPayload = isHtml
+      ? [aBody]
+      : aBody
+          .split(/\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean);
     const finalLinks = [...aLinks];
     if (aLinkUrl.trim()) {
       finalLinks.push({
@@ -569,7 +575,7 @@ export default function AdminDashboard({
       read_time: aReadTime.trim() || '4 min read',
       image: aImage.trim(),
       summary: aSummary.trim(),
-      content: paragraphs,
+      content: contentPayload,
       links: finalLinks,
       is_visible: true,
     });
@@ -590,6 +596,68 @@ export default function AdminDashboard({
       await onRefresh();
       setStatusMsg('Article published live!');
     }
+  };
+
+  const resetArticleForm = () => {
+    setAEditId(null);
+    setATitle('');
+    setACategory('Jyotish');
+    setAReadTime('4 min read');
+    setAImage('');
+    setASummary('');
+    setABody('');
+    setALinks([]);
+    setALinkLabel('');
+    setALinkUrl('');
+  };
+
+  const handlePrintArticle = (art?: {
+    title: string;
+    category: string;
+    readTime: string;
+    image?: string;
+    summary?: string;
+    htmlBody: string;
+    links?: { label: string; url: string }[];
+  }) => {
+    const data = art || {
+      title: aTitle || 'Untitled Article',
+      category: aCategory,
+      readTime: aReadTime,
+      image: aImage,
+      summary: aSummary,
+      htmlBody: aBody,
+      links: aLinks,
+    };
+    const win = window.open('', '_blank', 'width=860,height=900');
+    if (!win) return;
+    const linksHtml =
+      data.links && data.links.length > 0
+        ? `<hr/><h3>Related Links</h3><ul>${data.links
+            .map((l) => `<li><a href="${l.url}">${l.label || l.url}</a></li>`)
+            .join('')}</ul>`
+        : '';
+    win.document.write(`<!doctype html><html><head><title>${data.title}</title>
+      <style>
+        body { font-family: Georgia, serif; color: #1c1917; max-width: 760px; margin: 36px auto; padding: 0 20px; line-height: 1.65; }
+        .meta { color: #b45309; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; }
+        h1 { margin: 6px 0 12px; font-size: 28px; }
+        .summary { font-style: italic; color: #57534e; border-left: 3px solid #d97706; padding-left: 12px; }
+        img { max-width: 100%; border-radius: 10px; margin: 12px 0; }
+        .cover { width: 100%; max-height: 360px; object-fit: cover; }
+        .footer { margin-top: 28px; font-size: 11px; color: #78716c; border-top: 1px solid #e7e5e4; padding-top: 10px; }
+      </style></head><body>
+      <div class="meta">Astro AV Service • ${data.category} • ${data.readTime}</div>
+      <h1>${data.title}</h1>
+      ${data.summary ? `<p class="summary">${data.summary}</p>` : ''}
+      ${data.image ? `<img class="cover" src="${data.image}" alt="${data.title}" />` : ''}
+      <div>${data.htmlBody}</div>
+      ${linksHtml}
+      <div class="footer">Printed from Astro AV Service Admin Studio • Pt. Ashish Bhardwaj</div>
+      </body></html>`);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 300);
   };
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
@@ -1844,31 +1912,43 @@ export default function AdminDashboard({
 
             {/* ARTICLES / KNOWLEDGE CENTRE MANAGER */}
             {tab === 'articles' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="space-y-8">
                 <form
                   onSubmit={saveArticle}
-                  className="lg:col-span-5 bg-[#140D09] border border-[#2E2019] rounded-3xl p-6 space-y-3"
+                  className="bg-[#140D09] border border-[#2E2019] rounded-3xl p-6 space-y-4"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2E2019] pb-3">
                     <h2 className="font-serif text-xl font-bold text-[#FDE68A]">
                       {aEditId ? 'Edit Article' : 'Publish New Article'}
                     </h2>
-                    {aEditId && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handlePrintArticle()}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090605] border border-[#2ED573]/40 text-xs font-bold text-[#2ED573] hover:bg-[#2ED573]/15 cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        Print (Admin Only)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={resetArticleForm}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#090605] border border-[#2E2019] text-xs font-bold text-zinc-300 hover:border-[#FF9933] cursor-pointer"
+                      >
+                        Cancel / Clear
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
-                          setAEditId(null);
-                          setATitle('');
-                          setAImage('');
-                          setASummary('');
-                          setABody('');
-                          setALinks([]);
+                          resetArticleForm();
+                          setTab('paintings');
                         }}
-                        className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#090605] border border-[#FF4D4D]/40 text-xs font-bold text-[#FF6B6B] hover:bg-[#3A1212] cursor-pointer"
                       >
-                        Cancel Edit
+                        <X className="w-3.5 h-3.5" />
+                        Close
                       </button>
-                    )}
+                    </div>
                   </div>
 
                   {/* Cover Photo Upload */}
@@ -1929,22 +2009,16 @@ export default function AdminDashboard({
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm"
                   />
 
-                  {/* Long Description */}
-                  <div>
-                    <textarea
-                      required
-                      rows={8}
+                  {/* Rich Text Long Description Editor */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-[#FDE68A]">
+                      Full Article Body (Rich Formatting, Images, Videos, Colors &amp; Find/Replace)
+                    </label>
+                    <RichArticleEditor
                       value={aBody}
-                      onChange={(e) => setABody(e.target.value)}
-                      placeholder={
-                        'Write Long Description / Full Article here...\n\nTip:\n## Sub-Heading inside article\nNormal paragraph...\n- Bullet point item'
-                      }
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#090605] border border-[#2E2019] text-white text-sm leading-relaxed"
+                      onChange={setABody}
+                      onPrint={() => handlePrintArticle()}
                     />
-                    <p className="text-[11px] text-zinc-400 mt-1">
-                      Tip: Start any line with <code className="text-[#FF9933]">## </code> for a Sub-Heading or{' '}
-                      <code className="text-[#FF9933]">- </code> for bullet points.
-                    </p>
                   </div>
 
                   {/* Paste Links */}
@@ -2010,7 +2084,10 @@ export default function AdminDashboard({
                 </form>
 
                 {/* Existing Articles List */}
-                <div className="lg:col-span-7 space-y-3">
+                <div className="space-y-3">
+                  <h3 className="font-serif text-lg font-bold text-[#FDE68A]">
+                    Published Articles ({articles.length})
+                  </h3>
                   {articles.map((art) => (
                     <div
                       key={art.id}
@@ -2038,7 +2115,7 @@ export default function AdminDashboard({
                             {art.title}
                           </div>
                           <div className="text-xs text-zinc-400 truncate">
-                            {art.summary || art.content[0] || ''}
+                            {art.summary || ''}
                           </div>
                           {art.links && art.links.length > 0 && (
                             <div className="text-[11px] text-[#2ED573] mt-0.5">
@@ -2048,6 +2125,24 @@ export default function AdminDashboard({
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handlePrintArticle({
+                              title: art.title,
+                              category: art.category,
+                              readTime: art.readTime,
+                              image: art.image,
+                              summary: art.summary,
+                              htmlBody: art.content.join('<br/>'),
+                              links: art.links,
+                            })
+                          }
+                          title="Print Article (Admin Only)"
+                          className="p-2 rounded-lg bg-[#1F140E] text-[#2ED573] hover:bg-[#2E2019] cursor-pointer"
+                        >
+                          <Printer className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => toggleVisibility('articles', art.id, art.isVisible)}
@@ -2069,9 +2164,15 @@ export default function AdminDashboard({
                             setAReadTime(art.readTime);
                             setAImage(art.image || '');
                             setASummary(art.summary);
-                            setABody(art.content.join('\n\n'));
+                            setABody(
+                              art.content.length > 0 && /<[a-z][\s\S]*>/i.test(art.content[0])
+                                ? art.content.join('')
+                                : art.content.map((line) => `<p>${line}</p>`).join('')
+                            );
                             setALinks(art.links || []);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
+                          title="Edit Article"
                           className="p-2 rounded-lg bg-[#1F140E] text-[#FDE68A] hover:bg-[#2E2019] cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -2084,6 +2185,7 @@ export default function AdminDashboard({
                             await onRefresh();
                             setStatusMsg('Article deleted.');
                           }}
+                          title="Delete Article"
                           className="p-2 rounded-lg bg-[#3A1212] text-[#FF6B6B] hover:bg-[#521818] cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
