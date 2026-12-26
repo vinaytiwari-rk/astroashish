@@ -73,6 +73,7 @@ export interface SiteSettings {
   whatsappDisplay: string;
   instagramUrl: string;
   youtubeUrl: string;
+  dismissedDefaultGalleryIds?: string[];
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -100,6 +101,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whatsappDisplay: '+91 99588 62033',
   instagramUrl: 'https://www.instagram.com/astroav3/',
   youtubeUrl: 'https://www.youtube.com/@astroaashish',
+  dismissedDefaultGalleryIds: [],
 };
 
 export interface ServiceItem {

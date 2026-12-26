@@ -174,6 +174,13 @@ export function useSiteData() {
         );
       }
 
+      const mergedSettings: SiteSettings =
+        cfgRes.data && cfgRes.data.settings
+          ? { ...DEFAULT_SITE_SETTINGS, ...cfgRes.data.settings }
+          : DEFAULT_SITE_SETTINGS;
+
+      setSiteSettings(mergedSettings);
+
       if (gRes.data && gRes.data.length > 0) {
         setGalleryPhotos(
           gRes.data.map((r) => ({
@@ -184,6 +191,9 @@ export function useSiteData() {
             isVisible: r.is_visible !== false,
           }))
         );
+      } else {
+        const dismissed = mergedSettings.dismissedDefaultGalleryIds || [];
+        setGalleryPhotos(DEFAULT_GALLERY.filter((g) => !dismissed.includes(g.id)));
       }
 
       if (smRes.data && smRes.data.length > 0) {
@@ -212,10 +222,6 @@ export function useSiteData() {
             isVisible: r.is_visible !== false,
           }))
         );
-      }
-
-      if (cfgRes.data && cfgRes.data.settings) {
-        setSiteSettings({ ...DEFAULT_SITE_SETTINGS, ...cfgRes.data.settings });
       }
     } catch {
       // Keep static defaults if Supabase tables aren't initialized yet

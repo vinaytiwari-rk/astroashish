@@ -485,6 +485,36 @@ export default function AdminDashboard({
     }
   };
 
+  const dismissDefaultGalleryPhoto = async (defaultId: string, hideOnly = false) => {
+    if (!supabase) return;
+    setBusy(true);
+    if (hideOnly) {
+      const remaining = galleryPhotos.map((item) => ({
+        image: item.image,
+        caption: item.caption,
+        category: item.category,
+        is_visible: item.id === defaultId ? false : item.isVisible !== false,
+      }));
+      const { error } = await supabase.from('gallery_photos').insert(remaining);
+      await onRefresh();
+      setBusy(false);
+      setStatusMsg(error ? `Gallery error: ${error.message}` : 'Photo hidden from website.');
+      return;
+    }
+    const prevDismissed = cfg.dismissedDefaultGalleryIds || [];
+    const nextCfg: SiteSettings = {
+      ...cfg,
+      dismissedDefaultGalleryIds: Array.from(new Set([...prevDismissed, defaultId])),
+    };
+    const { error } = await supabase
+      .from('site_settings')
+      .upsert({ id: 'main', settings: nextCfg, updated_at: new Date().toISOString() });
+    if (!error) setCfg(nextCfg);
+    await onRefresh();
+    setBusy(false);
+    setStatusMsg(error ? `Gallery error: ${error.message}` : 'Gallery photo deleted.');
+  };
+
   const saveGalleryPhoto = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase || !gImage) return;
@@ -1514,9 +1544,7 @@ export default function AdminDashboard({
                             type="button"
                             onClick={() => {
                               if (isDefault) {
-                                setStatusMsg(
-                                  'Starter photos are replaced automatically as soon as you publish your first Gallery photo.'
-                                );
+                                dismissDefaultGalleryPhoto(g.id, true);
                                 return;
                               }
                               toggleVisibility('gallery_photos', g.id, g.isVisible);
@@ -1534,9 +1562,7 @@ export default function AdminDashboard({
                             type="button"
                             onClick={() => {
                               if (isDefault) {
-                                setStatusMsg(
-                                  'Starter photos are replaced automatically once you publish your own photo in Gallery.'
-                                );
+                                dismissDefaultGalleryPhoto(g.id, false);
                                 return;
                               }
                               deleteItem('gallery_photos', g.id);
